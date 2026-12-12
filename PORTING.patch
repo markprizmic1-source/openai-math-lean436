@@ -1,0 +1,2399 @@
+--- a/lean/OAI/NumberTheory/ABC/Decoder/PacketCartier.lean
++++ b/OAI/NumberTheory/ABC/Decoder/PacketCartier.lean
+@@ -82,7 +82,7 @@
+     rw [map_add, top_add hP, hf, hg, top_add hP, map_add]
+   | monomial n a =>
+     induction n using Nat.strong_induction_on with
+-    | h n ih =>
++    | ind n ih =>
+       rcases lt_or_ge n P with hn|hn
+       · exact top_taylor_small hP ((natDegree_monomial_le a).trans_lt hn) x y
+       obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+--- a/lean/OAI/NumberTheory/ABC/Decoder/PacketConstruct.lean
++++ b/OAI/NumberTheory/ABC/Decoder/PacketConstruct.lean
+@@ -81,7 +81,7 @@
+   intro C
+   have e : C = (o.pointMat q g).submatrix (Aperture.embed ha) (Aperture.embed ha) := by
+     ext
+-    simp [C, mul_apply, testProj_apply ha]
++    simp [C, Matrix.mul_apply, testProj_apply ha]
+   rw [e]
+   exact ((triangular o q g).submatrix (Aperture.embed ha).injective).mul_inv
+ 
+@@ -111,7 +111,7 @@
+           rw [← e] at hv
+           exact hv.not_ge i.property
+         simp only [S, transpose_apply, testProj, of_apply, ite_eq_right this]
+-      simp only [L, mul_apply, z, zero_mul, Finset.sum_const_zero]
++      simp only [L, Matrix.mul_apply, z, zero_mul, Finset.sum_const_zero]
+     · refine ⟨(o.pointMat q g)⁻¹ * P, ?_, fun he => (h he).elim⟩
+       rw [← Matrix.mul_assoc, (triangular o q g).mul_inv, Matrix.one_mul]
+ 
+--- a/lean/OAI/NumberTheory/ABC/Transport/Matrix.lean
++++ b/OAI/NumberTheory/ABC/Transport/Matrix.lean
+@@ -34,8 +34,8 @@
+       (S ⊗ₖ (1 : Matrix V V K)) * discrepancy x y R +
+       discrepancy y z S * (R ⊗ₖ (1 : Matrix B B K)) := by
+   ext ⟨i, v⟩ ⟨j, b⟩
+-  simp only [discrepancy_apply, mul_apply, Matrix.add_apply, Fintype.sum_prod_type,
+-    Finset.sum_mul, kroneckerMap_apply, one_apply, mul_ite, ite_mul, zero_mul,
++  simp only [discrepancy_apply, Matrix.mul_apply, Matrix.add_apply, Fintype.sum_prod_type,
++    Finset.sum_mul, kroneckerMap_apply, Matrix.one_apply, mul_ite, ite_mul, zero_mul,
+     mul_zero, mul_one, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+     ← Finset.sum_add_distrib]
+   apply Finset.sum_congr rfl
+@@ -90,7 +90,7 @@
+ 
+ theorem one [DecidableEq κ] : RowCost (1 : Matrix κ κ ℤ) 0 := by
+   intro i
+-  simp [one_apply, apply_ite]
++  simp [Matrix.one_apply, apply_ite]
+ 
+ theorem submatrix {σ : Type} [Fintype σ] (hR : RowCost R h)
+     (f : τ → ι) (g : σ ≃ κ) : RowCost (R.submatrix f g) h := by
+@@ -107,7 +107,7 @@
+   intro i
+   calc
+     _ ≤ ∑ t, ∑ j, |(R i j : ℝ)| * |(S j t : ℝ)| := by
+-      simp only [mul_apply, Int.cast_sum, Int.cast_mul, ← abs_mul]
++      simp only [Matrix.mul_apply, Int.cast_sum, Int.cast_mul, ← abs_mul]
+       exact Finset.sum_le_sum fun _ _ => Finset.abs_sum_le_sum_abs _ _
+     _ ≤ ∑ j, |(R i j : ℝ)| * Real.exp k := by
+       rw [Finset.sum_comm]
+--- a/lean/OAI/NumberTheory/ABC/Witt/Basic.lean
++++ b/OAI/NumberTheory/ABC/Witt/Basic.lean
+@@ -213,7 +213,7 @@
+     ∃ z, x = ofFull (verschiebung^[n] z) := by
+   constructor
+   · intro h
+-    refine ⟨⟨fun k => (mathEquiv x).out.coeff (k+n)⟩, ?_⟩
++    refine ⟨WittVector.mk p (fun k => (mathEquiv x).out.coeff (k+n)), ?_⟩
+     ext ⟨j, hj⟩
+     rw [slot_ofFull]
+     by_cases hj' : j < n
+--- a/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/MaskPrice/Basic.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/MaskPrice/Basic.lean
+@@ -41,7 +41,7 @@
+     ((Bose.empty R V).masks M (fun i => Signal.C (x i))).press P t
+       (BoseWeight.rename Sum.inl 1) ≠ ⊤ := by
+   induction h : Nat.card α using Nat.strong_induction_on generalizing α with
+-  | h n ih =>
++  | ind n ih =>
+     cases isEmpty_or_nonempty α with
+     | inl _ =>
+       rw [Bose.press_masks_empty _ _ ht, (Bose.Law.at_scale P ht).press_empty]
+--- a/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Bose/Slices.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Bose/Slices.lean
+@@ -80,7 +80,7 @@
+   intro i
+   obtain ⟨⟨d, e⟩, rfl⟩ := sumIndex.surjective i
+   rw [show sumIndex (d, e) = d.sumElim e from rfl]
+-  simp only [coeff_flat, slice_embed, MvPolynomial.coeff_monomial]
++  simp only [coeff_flat, slice_embed, MvPolynomial.coeff_monomial, Finsupp.single_apply]
+   let f n := coeff d (if n = e then slice F n else 0)
+   rw [show coeff d (slice F e) = f e by simp [f]]
+   exact hasSum_single (f := f) e fun n hn => by simp [f, hn]
+--- a/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/Compare.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/Compare.lean
+@@ -26,7 +26,7 @@
+ 
+ lemma press_le_normPress : T.press P t w ≤ T.normPress P t M x w := by
+   induction h : Nat.card α using Nat.strong_induction_on generalizing X α with
+-  | h n ih =>
++  | ind n ih =>
+     cases isEmpty_or_nonempty α with
+     | inl _ => exact le_of_eq (T.normPress_empty P ht w M x).symm
+     | inr hα =>
+--- a/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/Envelope.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/Envelope.lean
+@@ -131,7 +131,7 @@
+       ((M i).profile ≤ g ∨ ∃ j, x i = z j ∧ ∀ p, (M i).profile p ≤ g p + b j p)) :
+     T.normPress P t M x w ≤ T.press P t w + (↑(∑ j, ∫ p, b j p ∂bose t) : EReal) := by
+   induction h : Nat.card α using Nat.strong_induction_on generalizing X α b with
+-  | h n ih =>
++  | ind n ih =>
+     cases isEmpty_or_nonempty α with
+     | inl _ =>
+       rw [normPress_empty _ _ ht]
+--- a/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofModel.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofModel.lean
+@@ -165,7 +165,7 @@
+       ∑ y, S.scalar (r y) (d y) := by
+   classical
+   induction h : Nat.card Y using Nat.strong_induction_on generalizing Y with
+-  | h n ih =>
++  | ind n ih =>
+     cases isEmpty_or_nonempty Y with
+     | inl _ => rw [S.cost_empty, Fintype.sum_empty]
+     | inr hY =>
+--- a/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofRegular.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofRegular.lean
+@@ -69,7 +69,7 @@
+ lemma scalar_finite (c : Pair) (a : I → Pair) (ha : ∀ i, Below (a i) c) :
+     S.scalar c a < ⊤ := by
+   induction h : Nat.card I using Nat.strong_induction_on generalizing I with
+-  | h n ih =>
++  | ind n ih =>
+     cases isEmpty_or_nonempty I with
+     | inl _ =>
+       rw [S.scalar_base _ _ isEmptyElim]
+--- a/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Admissible.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Admissible.lean
+@@ -44,7 +44,7 @@
+ 
+ instance : CompactSpace (Points H v) := by
+   refine isCompact_iff_compactSpace.mp <| FlexPrice.isCompact_of_bddAbove ?_
+-    (fun L T => ⟨_, fun p hp => hp.1 L T⟩)
++    (fun L T => ⟨_, fun p (hp : p ∈ {p : FlexPrice Plane v | Admissible H p}) => hp.1 L T⟩)
+   change IsClosed {p : FlexPrice Plane v | Admissible H p}
+   simp only [Admissible, BelowCost, FlexPrice.Fold, Set.ofPred_and, Set.ofPred_forall]
+   refine IsClosed.inter ?_ (isClosed_iInter fun s => isClosed_iInter fun hs => ?_)
+--- a/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/SeriesBlocks.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/SeriesBlocks.lean
+@@ -90,7 +90,7 @@
+     sumEquiv (monomial (sumIndex (i, j)) x) = monomial i (monomial j x) := by
+   classical
+   apply ext_blocks; intro k l
+-  by_cases e : k = i <;> simp [coeff_monomial, e]
++  by_cases e : k = i <;> simp [coeff_monomial, e, Finsupp.single_apply]
+ 
+ lemma sumIndex_single_left (i : σ) (k : ℕ) :
+     sumIndex (Finsupp.single i k, (0 : τ →₀ ℕ)) = Finsupp.single (.inl i) k := by
+--- a/lean/OAI/NumberTheory/Transcendence/AGL/Tile.lean
++++ b/OAI/NumberTheory/Transcendence/AGL/Tile.lean
+@@ -122,7 +122,7 @@
+       (if j = none then f.offset i else 0) := by
+   cases j with
+   | none => rw [ite_eq_left rfl]; rfl
+-  | some _ => rw [ite_eq_right (by simp), add_zero]; exact mul_apply ..
++  | some _ => rw [ite_eq_right (by simp), add_zero]; exact Matrix.mul_apply ..
+ 
+ theorem entry_mul_sub (f g : AGL ι R) (i : ι) (j : Option ι) :
+     (f * g).entry i j - g.entry i j = (∑ k, (f.lin.val - 1) i k * g.entry k j) +
+@@ -435,7 +435,7 @@
+ variable {X Y : Type*} {A B : ℕ} {p q : X → Prop}
+ 
+ theorem mono [Finite X] (h : Rare A p) (hq : ∀ x, q x → p x) : Rare A q :=
+-  (Nat.mul_le_mul_left _ (Nat.card_mono (s := q) (t := p) (Set.toFinite _) (fun _ => hq _))).trans h
++  (Nat.mul_le_mul_left _ (Nat.card_mono (s := {x | q x}) (t := {x | p x}) (Set.toFinite _) (fun _ => hq _))).trans h
+ 
+ theorem weaken (h : Rare A p) (hB : B ≤ A) : Rare B p :=
+   (Nat.mul_le_mul_right _ hB).trans h
+--- a/lean/OAI/NumberTheory/Transcendence/Arc/Arithmetic.lean
++++ b/OAI/NumberTheory/Transcendence/Arc/Arithmetic.lean
+@@ -75,7 +75,7 @@
+   rw [cut, cut, ← submatrix_mul_equiv _ _ _ (Equiv.prodCongr f (.refl _))]
+   congr 1
+   ext
+-  simp [one_apply]
++  simp [Matrix.one_apply]
+ end
+ 
+ def Endpoint.perm (x : Endpoint ι) (σ : GQ) : Equiv.Perm (Index ι n J m) :=
+--- a/lean/OAI/NumberTheory/Transcendence/Arc/Defs.lean
++++ b/OAI/NumberTheory/Transcendence/Arc/Defs.lean
+@@ -59,7 +59,7 @@
+     (i : (I × J) × K) (j : (I × J') × K') :
+     onLast I M i j =
+       if i.1.1 = j.1.1 then M (i.1.2,i.2) (j.1.2,j.2) else 0 := by
+-  simp [onLast, one_apply]
++  simp [onLast, Matrix.one_apply]
+ 
+ lemma onLast_mul [DecidableEq I] [Fintype I] [Fintype J'] [Fintype K']
+     (M : Matrix (J × K) (J' × K') R)
+--- a/lean/OAI/NumberTheory/Transcendence/Arc/RouteHol.lean
++++ b/OAI/NumberTheory/Transcendence/Arc/RouteHol.lean
+@@ -51,11 +51,11 @@
+     rfl
+   have hb := analyticAt_GL_inv g ha
+   ext a b : 1
+-  simp only [mul_apply, ← ht, M, of_apply]
++  simp only [Matrix.mul_apply, ← ht, M, of_apply]
+   simp_rw [← taylorSeries_fun_mul (ha _ _) (hb _ _)]
+   rw [← taylorSeries_fun_sum (fun _ _ => (ha _ _).fun_mul (hb _ _))]
+-  simp only [← mul_apply, Units.mul_inv, taylorSeries_const]
+-  simp [one_apply, apply_ite PowerSeries.C]
++  simp only [← Matrix.mul_apply, Units.mul_inv, taylorSeries_const]
++  simp [Matrix.one_apply, apply_ite PowerSeries.C]
+ 
+ end
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Arc/SlotGate.lean
++++ b/OAI/NumberTheory/Transcendence/Arc/SlotGate.lean
+@@ -55,7 +55,7 @@
+       ((1 : Matrix S S R) ⊗ₖ t).submatrix
+         (Equiv.prodCongr e (.refl _)) (Equiv.prodCongr e (.refl _)) =
+         (1 : Matrix S' S' R) ⊗ₖ t := by
+-    ext; simp [one_apply]
++    ext; simp [Matrix.one_apply]
+   rw [he]
+   rfl
+ 
+@@ -70,7 +70,7 @@
+     by_cases h : i = j <;> simp [band, onLast_apply, jetMat_apply', h]
+   have hs : onSides J (wrap w r t) = widen J (wrap w r t) := by
+     ext
+-    simp [onSides_apply, widen, swap, one_apply]
++    simp [onSides_apply, widen, swap, Matrix.one_apply]
+   rw [hl, hl, hs, wrap_def, wrap_def, widen_mul, widen_mul, widen_kron,
+       one_kronecker_one, ← band_mul_jet, ← jet_mul_band]
+   simp only [Matrix.mul_assoc]
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/AlgHeight/Roots.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/AlgHeight/Roots.lean
+@@ -98,7 +98,7 @@
+   unfold Emb.arch
+   split
+   · rw [exp_add, exp_log (by norm_num), ← v.norm_hom]
+-    refine norm_root_le (P := P.map v.hom) (by simpa using hp) hx.map (fun i ↦ ?_)
++    refine norm_root_le (P := P.map v.hom) (by simpa using hp) (hx.map v.hom) (fun i ↦ ?_)
+     rw [coeff_map, leadingCoeff_map]
+     exact h i
+   · rename_i hv
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/Gauge/Exact.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Gauge/Exact.lean
+@@ -344,7 +344,7 @@
+     (N : ℕ) (hN : finrank K V ≤ N) :
+     -(finrank K V * (mean E + log N)) ≤ cost g := by
+   induction n : finrank K V using Nat.strong_induction_on generalizing V with
+-  | h n' ih =>
++  | ind n' ih =>
+     cases subsingleton_or_nontrivial V
+     · simp [cost_subsingleton, ← n, Module.finrank_zero_of_subsingleton]
+     obtain ⟨S,hS,hd⟩ := d.exists_line
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/Gauge/Minkowski.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Gauge/Minkowski.lean
+@@ -522,7 +522,7 @@
+       finrank K V * (t - baseLoss E - log N) - cost g ≤
+         logCount g (t + log (finrank K V + 1)) := by
+   induction hr : finrank K V using Nat.strong_induction_on generalizing V with
+-  | h n ih =>
++  | ind n ih =>
+     cases subsingleton_or_nontrivial V
+     · refine Eventually.of_forall fun t => ?_
+       rw [cost_subsingleton, ← hr, Module.finrank_zero_of_subsingleton,
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/Geometry/Count.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Geometry/Count.lean
+@@ -698,7 +698,7 @@
+   have hu := b.isUnit_det c
+   rw [Basis.det_apply, ← isUnit_iff_isUnit_det] at hu
+   refine ⟨hu.unit, fun i j => ?_⟩
+-  rw [Units.val_mul, mul_apply]
++  rw [Units.val_mul, Matrix.mul_apply]
+   simp only [GeneralLinearGroup.map_apply, IsUnit.unit_spec, Basis.toMatrix_apply]
+   exact (mul_repr b g hb (c j) i).symm
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/Geometry/Lattice.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Geometry/Lattice.lean
+@@ -41,7 +41,7 @@
+   span := IsZLattice.span_top
+   finite t := ((finite_inter_discrete L
+     (Metric.isBounded_closedBall (x := (0 : E)) (r := t))).subset
+-      (fun x h => ⟨by simpa using h.2, h.1⟩)).image _
++      (fun x (h : x ∈ {x ∈ (L : Set E) | ‖x‖ ≤ t}) => ⟨by simpa using h.2, h.1⟩)).image _
+ 
+ lemma latticeMin_pos {i : ℕ} (hi : i < finrank ℝ E) : 0 < latticeMin L i := by
+   obtain ⟨x, _, hx, he⟩ := (discreteCost_lattice L).exists_eq hi
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/Local/StdEmb.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Local/StdEmb.lean
+@@ -1,5 +1,7 @@
+ module
+ 
++public import Mathlib.RingTheory.Algebraic.Cardinality
++public import Mathlib.Algebra.MvPolynomial.Cardinal
+ public import Mathlib.NumberTheory.Padics.PadicIntegers
+ public import Mathlib.Analysis.Complex.Basic
+ public import Mathlib.Algebra.MvPolynomial.Basic
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Defs.lean
+@@ -83,11 +83,9 @@
+ def deg : ℕ := v.e * v.f
+ 
+ lemma e_pos : 0 < v.e := by
+-  let : AddMonoid.FG (𝓞 K) := AddMonoid.fg_of_addGroup_fg
+   exact Ideal.ramificationIdx_pos ..
+ 
+ lemma f_pos : 0 < v.f := by
+-  let : AddMonoid.FG (𝓞 K) := AddMonoid.fg_of_addGroup_fg
+   exact Ideal.inertiaDeg_pos ..
+ 
+ lemma deg_pos : 0 < v.deg := Nat.mul_pos v.e_pos v.f_pos
+@@ -312,17 +310,23 @@
+     v.completionEquiv.surjective).mpr inferInstance
+ 
+ @[simp] lemma norm_algebraMap (x : K) :
+-    ‖algebraMap K v.Completion x‖ = v.abv x :=
+-  UniformSpace.Completion.norm_coe (WithAbs.toAbs v.abv x)
++    ‖algebraMap K v.Completion x‖ = v.abv x := by
++  change ‖algebraMap K v.abv.Completion x‖ = _
++  rw [AbsoluteValue.Completion.algebraMap_def, AbsoluteValue.Completion.norm_coe]
++  rfl
+ 
+ lemma denseRange_algebraMap : DenseRange (algebraMap K v.Completion) := by
+   let e : v.abv.Completion ≃ᵢ v.Completion :=
+     ⟨v.completionEquiv.symm.toEquiv, Isometry.of_dist_eq fun _ _ => rfl⟩
+-  have h := e.surjective.denseRange.comp UniformSpace.Completion.denseRange_coe e.continuous
++  have h := e.surjective.denseRange.comp (AbsoluteValue.Completion.denseRange_coe v.abv) e.continuous
+   intro x
+   apply closure_mono _ (h x)
+   rintro _ ⟨y, rfl⟩
+-  exact ⟨y.ofAbs, rfl⟩
++  refine ⟨y.ofAbs, ?_⟩
++  change v.completionEquiv.symm (algebraMap K v.abv.Completion y.ofAbs) =
++    v.completionEquiv.symm (y : v.abv.Completion)
++  rw [AbsoluteValue.Completion.algebraMap_def]
++  rfl
+ 
+ instance : NontriviallyNormedField v.Completion :=
+   ⟨by
+@@ -357,15 +361,21 @@
+ /-- Extend a norm-preserving embedding to completion. -/
+ def extend : v.Completion →+* F :=
+   (UniformSpace.Completion.extensionHom (f.comp (WithAbs.equiv v.abv).toRingHom)
+-    (v.isometry_comp_withAbs f hf).continuous).comp v.completionEquiv.toRingHom
++    (v.isometry_comp_withAbs f hf).continuous).comp
++    (AbsoluteValue.Completion.toCompletion.comp v.completionEquiv.toRingHom)
+ 
+ lemma extend_isometry : Isometry (v.extend f hf) :=
+-  (v.isometry_comp_withAbs f hf).completion_extension.comp v.completionEquiv_isometry
++  (v.isometry_comp_withAbs f hf).completion_extension.comp
++    ((AbsoluteValue.Completion.isometry_toCompletion v.abv).comp v.completionEquiv_isometry)
+ 
+ @[simp] lemma extend_apply (x : K) :
+-    v.extend f hf (algebraMap K v.Completion x) = f x :=
+-  UniformSpace.Completion.extensionHom_coe (f.comp (WithAbs.equiv v.abv).toRingHom)
+-    (v.isometry_comp_withAbs f hf).continuous (WithAbs.toAbs v.abv x)
++    v.extend f hf (algebraMap K v.Completion x) = f x := by
++  change UniformSpace.Completion.extensionHom (f.comp (WithAbs.equiv v.abv).toRingHom)
++    (v.isometry_comp_withAbs f hf).continuous (AbsoluteValue.Completion.toCompletion
++      (v.completionEquiv (v.completionEquiv.symm (algebraMap K v.abv.Completion x)))) = f x
++  rw [RingEquiv.apply_symm_apply, AbsoluteValue.Completion.algebraMap_def,
++    AbsoluteValue.Completion.toCompletion_coe, UniformSpace.Completion.extensionHom_coe]
++  rfl
+ 
+ @[simp] lemma norm_extend (x : v.Completion) :
+     ‖v.extend f hf x‖ = ‖x‖ := by
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/Place/Infinity.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Infinity.lean
+@@ -43,8 +43,11 @@
+   (InfinitePlace.Completion.isometry_extensionEmbedding v).comp (isometry_equivMathlib v)
+ 
+ @[simp] lemma embedding_algebraMap (x : K) :
+-    embedding v (algebraMap K (Place.inf v).Completion x) = v.embedding x :=
+-  InfinitePlace.Completion.extensionEmbedding_coe v (WithAbs.toAbs v.val x)
++    embedding v (algebraMap K (Place.inf v).Completion x) = v.embedding x := by
++  change InfinitePlace.Completion.extensionEmbedding v ((Place.inf v).completionEquiv
++    ((Place.inf v).completionEquiv.symm (algebraMap K (Place.inf v).abv.Completion x))) = _
++  rw [RingEquiv.apply_symm_apply, AbsoluteValue.Completion.algebraMap_def]
++  exact InfinitePlace.Completion.extensionEmbedding_coe v (WithAbs.toAbs v.val x)
+ 
+ @[simp] lemma norm_embedding (x) : ‖embedding v x‖ = ‖x‖ :=
+   (isometry_embedding v).norm_map_of_map_zero (map_zero _) x
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
+@@ -60,6 +60,7 @@
+     (WithZeroMulInt.toNNReal hb (exp n) : ℝ) = (b : ℝ) ^ n := by
+   rw [WithZeroMulInt.toNNReal_neg_apply _ (by simp), NNReal.coe_zpow]
+   simp [WithZero.exp]
++  rfl
+ 
+ @[simp] lemma valToReal_zero : v.valToReal 0 = 0 := rfl
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/Scale/Algebraic.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Scale/Algebraic.lean
+@@ -54,7 +54,7 @@
+         (hc j).light'.negligible_iff.mp ((hb j).eq_zero.mp ?_)
+       have h' : b j = 0 := by
+         simpa only [finsetSum_coeff, coeff_monomial, Finset.sum_ite_eq', hj,
+-          ite_true, coeff_zero] using congrArg (·.coeff j) h
++          ite_true, coeff_zero, Finsupp.single_apply] using congrArg (·.coeff j) h
+       exact congrArg (fun a : σ.S ↦ (a : ℂ)) h'
+     obtain ⟨i, hi⟩ := hall.exists
+     have h1 := hi (minpoly ℚ (x i)).natDegree (Finset.mem_range.mpr (Nat.lt_succ_of_le (hd i)))
+--- a/lean/OAI/NumberTheory/Transcendence/Arith/Scale/Quotient.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Scale/Quotient.lean
+@@ -1,5 +1,6 @@
+ module
+ 
++public import Mathlib.RingTheory.Algebraic.Cardinality
+ public import OAI.NumberTheory.Transcendence.Arith.Scale.Light
+ import OAI.NumberTheory.Transcendence.Arith.AlgHeight.Roots
+ import OAI.NumberTheory.Transcendence.Deep.PBC.AIC
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/Continuation/Display.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Continuation/Display.lean
+@@ -222,13 +222,13 @@
+     (W.display.write y * W.display.move p) i j =
+       (W.chart y).mat i.1 (W.act p j.1) * W.block p j.1 i.2 j.2 := by
+   rw [Matrix.mul_apply, Fintype.sum_prod_type, write_def]
+-  simp [W.move_apply, one_apply]
++  simp [W.move_apply, Matrix.one_apply]
+ 
+ lemma move_read_apply (p : πpath x y) (i j) :
+     (W.display.move p * W.display.read x) i j =
+       W.block p ((W.act p).symm i.1) i.2 j.2 * (W.chart x).inv ((W.act p).symm i.1) j.1 := by
+   rw [Matrix.mul_apply, Fintype.sum_prod_type, read_def]
+-  simp [W.move_apply, one_apply, ← Equiv.symm_apply_eq]
++  simp [W.move_apply, Matrix.one_apply, ← Equiv.symm_apply_eq]
+ 
+ namespace Sound
+ variable {W} (h : W.Sound)
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/Cover/Descent.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Cover/Descent.lean
+@@ -1,5 +1,6 @@
+ module
+ 
++public import OAI.NumberTheory.Transcendence.Curves.Paths.FGCompat
+ public import OAI.NumberTheory.Transcendence.Curves.Cover.Existence
+ public import OAI.NumberTheory.Transcendence.Curves.Cover.Frame
+ public import OAI.NumberTheory.Transcendence.Curves.Paths.BasisSpec
+@@ -204,7 +205,7 @@
+   let w := (e i).trans (e k).symm
+   obtain ⟨a,ha⟩ := (t i).isoOfLoops (t k) w (by
+     intro γ z
+-    have h := DFunLike.congr_fun (DFunLike.congr_fun he γ) (e i z)
++    have h := DFunLike.congr_fun (DFunLike.congr_fun he (.fromPath γ)) (e i z)
+     change e i ((t i).act γ ((e i).symm (e i z))) = e k ((t k).act γ (w z)) at h
+     rw [(e i).symm_apply_apply] at h
+     exact ((e k).eq_symm_apply).mpr h.symm)
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/Localization/CarrierSpec.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Localization/CarrierSpec.lean
+@@ -2,6 +2,7 @@
+ 
+ public import OAI.NumberTheory.Transcendence.Curves.Localization.Geometry
+ public import Mathlib.Topology.Subpath
++public import Batteries.Data.Fin.Fold
+ public import Mathlib.Data.Set.Card
+ 
+ /-!
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/Localization/Cauchy.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Localization/Cauchy.lean
+@@ -184,8 +184,8 @@
+       (closedBall z r ×ˢ L.rim) := by
+     exact ((continuousOn_snd.sub continuousOn_const).div
+       (continuousOn_snd.sub continuousOn_fst)
+-      (fun _ hp => sub_ne_zero.mpr (L.ne (sub hp.1) hp.2))).smul
+-      (hf.comp continuousOn_snd fun _ hp => hp.2)
++      (fun _ hp => sub_ne_zero.mpr (L.ne (sub (And.left hp)) (And.right hp)))).smul
++      (hf.comp continuousOn_snd fun _ hp => (And.right hp))
+   obtain ⟨M,hM⟩ := ((isCompact_closedBall ..).prod
+     (isCompact_sphere ..)).exists_bound_of_continuousOn cont
+   unfold cauchy
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/Localization/Uniformization.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Localization/Uniformization.lean
+@@ -1,5 +1,6 @@
+ module
+ 
++public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ public import OAI.NumberTheory.Transcendence.Curves.Localization.Schottky
+ import Mathlib.Analysis.Complex.Schwarz
+ import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/Localization/Weight.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Localization/Weight.lean
+@@ -1,5 +1,6 @@
+ module
+ 
++public import Mathlib.Analysis.Complex.RemovableSingularity
+ public import OAI.NumberTheory.Transcendence.Curves.Localization.Geometry
+ public import OAI.NumberTheory.Transcendence.Curves.Localization.Uniformization
+ public import Mathlib.Analysis.Complex.Schwarz
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/Paths/BasisSpec.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Paths/BasisSpec.lean
+@@ -1,5 +1,6 @@
+ module
+ 
++public import OAI.NumberTheory.Transcendence.Curves.Paths.FGCompat
+ public import OAI.NumberTheory.Transcendence.Curves.Paths.PathBasis
+ public import OAI.NumberTheory.Transcendence.Curves.ComparisonSpec
+ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+@@ -27,9 +28,9 @@
+ /-- An additive character as a multiplicative homomorphism. -/
+ def LoopChar.hom {x : C} (f : LoopChar x) :
+     FundamentalGroup C x →* Multiplicative ℂ where
+-  toFun p := Multiplicative.ofAdd (f p)
++  toFun p := Multiplicative.ofAdd (f p.toPath)
+   map_one' := congrArg Multiplicative.ofAdd f.refl
+-  map_mul' p q := congrArg Multiplicative.ofAdd ((f.trans q p).trans (add_comm ..))
++  map_mul' p q := congrArg Multiplicative.ofAdd ((f.trans q.toPath p.toPath).trans (add_comm ..))
+ 
+ namespace PathBasis
+ variable {α : Type*} (b : PathBasis C α)
+@@ -37,7 +38,7 @@
+ theorem char_ext {x : C} {f g : LoopChar x}
+     (h : ∀ i, f (b.gen x i) = g (b.gen x i)) : f = g := by
+   have he : f.hom = g.hom := b.hom_ext (fun i => congrArg Multiplicative.ofAdd (h i))
+-  exact LoopChar.ext fun p => congrArg Multiplicative.toAdd (DFunLike.congr_fun he p)
++  exact LoopChar.ext fun p => congrArg Multiplicative.toAdd (DFunLike.congr_fun he (.fromPath p))
+ 
+ /-- Additive characters are determined freely on the basis loops. -/
+ def equivLoopChar (x : C) : LoopChar x ≃ₗ[ℂ] (α → ℂ) where
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/Paths/Graph.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Paths/Graph.lean
+@@ -1,5 +1,6 @@
+ module
+ 
++public import OAI.NumberTheory.Transcendence.Curves.Paths.FGCompat
+ public import OAI.NumberTheory.Transcendence.Curves.Paths.PathBasis
+ public import OAI.NumberTheory.Transcendence.Curves.PathTopology
+ import OAI.NumberTheory.Transcendence.Curves.Paths.TopRealize
+@@ -207,12 +208,13 @@
+ lemma exists_faithful [PathConnectedSpace X] (o : X) :
+     ∃ t : Trace X (FundamentalGroup X o), ∀ x y, Injective (t.val (x := x) (y := y)) := by
+   let p x : πpath o x := .mk (PathConnectedSpace.somePath o x)
+-  refine ⟨⟨fun {x y} q => ((p x).trans q).trans (p y).symm, ?_⟩, ?_⟩
++  refine ⟨⟨fun {x y} q => .fromPath (((p x).trans q).trans (p y).symm), ?_⟩, ?_⟩
+   · intro x y z a b
+-    change _ = Path.Homotopic.Quotient.trans _ _
++    change FundamentalGroup.fromPath _ = FundamentalGroup.fromPath (Path.Homotopic.Quotient.trans _ _)
++    congr 1
+     simp [Path.Homotopic.Quotient.trans_assoc]
+   · intro x y a b h
+-    have := congrArg (fun g => ((p x).symm.trans g).trans (p y)) h
++    have := congrArg (fun g : FundamentalGroup X o => ((p x).symm.trans g.toPath).trans (p y)) h
+     simpa [Path.Homotopic.Quotient.trans_assoc] using this
+ 
+ lemma from_frames {U V : Set X} (ou : IsOpen U) (ov : IsOpen V) (cover : ∀ x, x ∈ U ∨ x ∈ V)
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/Paths/PathBasis.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Paths/PathBasis.lean
+@@ -3,6 +3,7 @@
+ public import OAI.NumberTheory.Transcendence.Curves.Punctured
+ public import OAI.NumberTheory.Transcendence.Curves.Paths.TWordsBasis
+ public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
++public import OAI.NumberTheory.Transcendence.Curves.Paths.FGCompat
+ public import Mathlib.GroupTheory.FreeGroup.Basic
+ 
+ /-!
+@@ -47,11 +48,14 @@
+ 
+ /-- The identification on loops. -/
+ def loops (x : C) : FundamentalGroup C x ≃* FreeGroup α where
+-  __ := b.equiv
+-  map_mul' p q := b.equiv_trans q p
++  toFun p := b.equiv p.toPath
++  invFun g := .fromPath (b.equiv.symm g)
++  left_inv p := by simp
++  right_inv g := by simp
++  map_mul' p q := b.equiv_trans q.toPath p.toPath
+ 
+ theorem loops_apply (p : FundamentalGroup C x) :
+-    b.loops x p = b.equiv p := rfl
++    b.loops x p = b.equiv p.toPath := rfl
+ 
+ @[simp] theorem equiv_refl (x : C) : b.equiv (refl x) = 1 := map_one (b.loops x)
+ 
+@@ -94,7 +98,7 @@
+ /-- Two representations of the fundamental group are equal if they
+ agree on generators. -/
+ theorem hom_ext {M : Type*} [Monoid M] {f g : FundamentalGroup C x →* M}
+-    (h : ∀ i, f (b.gen x i) = g (b.gen x i)) : f = g := by
++    (h : ∀ i, f (.fromPath (b.gen x i)) = g (.fromPath (b.gen x i))) : f = g := by
+   let e := (b.loops x).symm
+   have he : f.comp e.toMonoidHom = g.comp e.toMonoidHom := FreeGroup.ext_hom _ _ h
+   exact MonoidHom.ext fun p => by
+@@ -122,9 +126,8 @@
+ 
+ def toLoop (path : ∀ x : C, πpath a x) (x y : C) :
+     πpath x y ≃ FundamentalGroup C a :=
+-  show πpath x y ≃ πpath a a from
+-  { toFun := fun p => (path x).trans (p.trans (path y).symm)
+-    invFun := fun q => (path x).symm.trans (q.trans (path y))
++  { toFun := fun p => .fromPath ((path x).trans (p.trans (path y).symm))
++    invFun := fun q => (path x).symm.trans (q.toPath.trans (path y))
+     left_inv := by intro; simp
+     right_inv := by intro; simp }
+ 
+@@ -136,22 +139,21 @@
+ def ofFundamentalGroup : PathBasis C α where
+   equiv := (toLoop path _ _).trans e.toEquiv
+   equiv_trans {x y z} p q := by
+-    change e ((path x).trans ((p.trans q).trans (path z).symm)) =
+-      e ((path y).trans (q.trans (path z).symm)) *
+-        e ((path x).trans (p.trans (path y).symm))
++    change e (.fromPath ((path x).trans ((p.trans q).trans (path z).symm))) =
++      e (.fromPath ((path y).trans (q.trans (path z).symm))) *
++        e (.fromPath ((path x).trans (p.trans (path y).symm)))
+     rw [← map_mul, FundamentalGroup.mul_def]
+     simp
+ 
+ theorem ofFundamentalGroup_equiv (p : πpath x y) :
+     (ofFundamentalGroup path e).equiv p =
+-      e ((path x).trans (p.trans (path y).symm)) := rfl
++      e (.fromPath ((path x).trans (p.trans (path y).symm))) := rfl
+ 
+ theorem ofFundamentalGroup_refPath (x y : C) :
+     (ofFundamentalGroup path e).refPath x y = (path x).symm.trans (path y) := by
+   apply (ofFundamentalGroup path e).equiv.injective
+   rw [equiv_refPath, ofFundamentalGroup_equiv]
+   simp
+-  exact (map_one e).symm
+ 
+ theorem ofFundamentalGroup_loops (h : path a = refl a) :
+     (ofFundamentalGroup path e).loops a = e := by
+@@ -160,8 +162,8 @@
+   simp
+ 
+ theorem ofFundamentalGroup_gen (h : path a = refl a) (i : α) :
+-    (ofFundamentalGroup path e).gen a i = e.symm (FreeGroup.of i) :=
+-  congrArg (fun f => MulEquiv.symm f (FreeGroup.of i)) (ofFundamentalGroup_loops path e h)
++    (ofFundamentalGroup path e).gen a i = (e.symm (FreeGroup.of i)).toPath :=
++  congrArg (fun f => (MulEquiv.symm f (FreeGroup.of i)).toPath) (ofFundamentalGroup_loops path e h)
+ 
+ end
+ 
+@@ -208,12 +210,12 @@
+     simp)
+ 
+ def loopHom (x : C) : FundamentalGroup C x →* TWords R β n where
+-  toFun := s.app
++  toFun p := s.app p.toPath
+   map_one' := s.app_refl x
+-  map_mul' p q := s.app_trans q p
++  map_mul' p q := s.app_trans q.toPath p.toPath
+ 
+ theorem loopHom_apply (p : FundamentalGroup C x) :
+-    s.loopHom x p = s.app p := rfl
++    s.loopHom x p = s.app p.toPath := rfl
+ 
+ /-- Pull back a series along a continuous map. -/
+ def pull (f : C(D,C)) : PathSeries D R β n where
+@@ -372,9 +374,12 @@
+       s.loopHom x := by
+     apply b.hom_ext
+     intro i
+-    change b.liftLoop s x (b.betti R n _) = s.app _
+-    simp
+-  exact DFunLike.congr_fun h p
++    change b.liftLoop s x (b.betti R n (b.gen x i)) = s.app (b.gen x i)
++    rw [betti_gen, map_add, map_one, liftLoop_X, add_sub_cancel]
++  have hp := DFunLike.congr_fun h (.fromPath p)
++  rw [MonoidHom.comp_apply, PathSeries.loopHom_apply, PathSeries.loopHom_apply,
++    FundamentalGroup.toPath_fromPath'] at hp
++  simpa using hp
+ 
+ /-- Linear extension of a multiplicative path series with
+ augmentation one, via Betti paths. -/
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/Paths/ProPath.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Paths/ProPath.lean
+@@ -1,6 +1,7 @@
+ module
+ 
+ public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
++public import OAI.NumberTheory.Transcendence.Curves.Paths.FGCompat
+ public import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Completion
+ public import OAI.NumberTheory.Transcendence.Curves.Punctured
+ 
+@@ -115,7 +116,7 @@
+   have hd := (mk_surjective p.joined).denseRange.comp (denseRange_eta x) (continuous_mk _)
+   refine closure_mono ?_ (hd p)
+   rintro _ ⟨l,rfl⟩
+-  refine ⟨(show πpath x x from l).trans (route p.joined), loop_injective ?_⟩
++  refine ⟨(l.toPath).trans (route p.joined), loop_injective ?_⟩
+   rw [loop_of]
+   simp
+ 
+@@ -165,7 +166,7 @@
+ def conjBase (p : πpath x y) :
+     LoopCompletion y →ₜ* LoopCompletion x :=
+   lift
+-    { toFun := fun q => eta x (p.trans ((show πpath y y from q).trans p.symm))
++    { toFun := fun q => eta x (p.trans ((q.toPath).trans p.symm))
+       map_one' := by
+         rw [FundamentalGroup.one_def, refl_trans, trans_symm]
+         exact map_one _
+@@ -312,9 +313,9 @@
+ 
+ /-- Homomorphism from ordinary loops. -/
+ def ofLoop (x : X) : FundamentalGroup X x →* ProPath x x where
+-  toFun := of
++  toFun p := of p.toPath
+   map_one' := rfl
+-  map_mul' p q := of_trans q p
++  map_mul' p q := of_trans q.toPath p.toPath
+ 
+ /-- For loops we get the profinite completion, as a topological group. -/
+ def loopEquiv (x : X) : ProPath x x ≃ₜ* LoopCompletion x where
+@@ -506,11 +507,11 @@
+     T.act (p.cast h k) a = (k ▸ T.act p (h ▸ a)) := by subst_vars; simp
+ 
+ def loops (x : X) : FundamentalGroup X x →* Equiv.Perm (F x) where
+-  toFun := T.act
++  toFun p := T.act p.toPath
+   map_one' := T.act_refl x
+-  map_mul' p q := Equiv.ext (T.act_trans q p)
++  map_mul' p q := Equiv.ext (T.act_trans q.toPath p.toPath)
+ 
+-@[simp] theorem loops_apply (p : FundamentalGroup X x) : T.loops x p = T.act p := rfl
++@[simp] theorem loops_apply (p : FundamentalGroup X x) : T.loops x p = T.act p.toPath := rfl
+ 
+ open CategoryTheory
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/RCost/Height.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/RCost/Height.lean
+@@ -40,6 +40,8 @@
+ 
+ @[expose] public section
+ 
++set_option synthInstance.maxHeartbeats 400000
++
+ noncomputable section
+ 
+ namespace OAI.NumberTheory.Transcendence.Curves
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/Taylor/TransferChart.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Taylor/TransferChart.lean
+@@ -36,12 +36,12 @@
+   mat_inv := by
+     intro d
+     ext i j
+-    rw [one_apply, mul_apply]
++    rw [Matrix.one_apply, Matrix.mul_apply]
+     simpa using T.sum_sheet true (L.eval_isUnit_coe ι x).ne_zero (e i) (e j)
+   inv_mat := by
+     intro d
+     ext i j
+-    rw [one_apply, mul_apply, ← Equiv.sum_comp e.symm]
++    rw [Matrix.one_apply, Matrix.mul_apply, ← Equiv.sum_comp e.symm]
+     by_cases h : i = j <;> simpa [h] using T.sum_slot false (L.eval_isUnit_coe ι w).ne_zero i j
+ 
+ lemma analytic_K_direct (b) (x : U (L.poles ι)) (p : A.Fiber ι x) (q : A.Pt ι) :
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/Taylor/TransferProof.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Taylor/TransferProof.lean
+@@ -95,7 +95,7 @@
+   · exact (h r p i hi).trans (exp_le_exp.mpr
+       (has.trans (le_mul_of_one_le_left hs (by simp))))
+   induction i using Nat.strong_induction_on generalizing p with
+-  | h i ih =>
++  | ind i ih =>
+     have e := congrArg (coeff i) (inverse F hc p r)
+     simp_rw [map_sum, coeff_mul] at e
+     rw [Finset.sum_comm, ← Finset.add_sum_erase _ _ (a := (0,i)) (by simp)] at e
+--- a/lean/OAI/NumberTheory/Transcendence/Curves/Taylor/UltraLift.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Taylor/UltraLift.lean
+@@ -122,7 +122,7 @@
+   set G := traceGap K L
+   have hGp : 0 ≤ G := zero_le_one.trans hG
+   induction n using Nat.strong_induction_on generalizing x with
+-  | h n ih =>
++  | ind n ih =>
+     by_cases hn : n = 0
+     · simp [hn, hf]
+     rw [show 2*n-1 = 2*n-2+1 by omega, pow_succ, ← mul_assoc, mul_comm ‖x‖]
+@@ -211,7 +211,7 @@
+     (hx : ∀ i, ‖coeff i (x * y)‖ ≤ M * ‖constantCoeff y‖) (i : ℕ) :
+     ‖coeff i x‖ ≤ M := by
+   induction i using Nat.strong_induction_on with
+-  | h i ih =>
++  | ind i ih =>
+     rw [← mul_le_mul_iff_left₀ (norm_pos_iff.mpr hy), ← norm_mul, ← coeff_mul_C]
+     have he : x * C (constantCoeff y) = x * y + x * (C (constantCoeff y) - y) := by ring
+     rw [he, map_add]
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Et/EtO.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Et/EtO.lean
+@@ -1,5 +1,6 @@
+ module
+ 
++public import Mathlib.CategoryTheory.Sites.EffectiveEpimorphic
+ public import OAI.NumberTheory.Transcendence.Deep.Et.LocFlat
+ public import OAI.NumberTheory.Transcendence.Deep.Et.Map
+ public import OAI.NumberTheory.Transcendence.Geo.ModSh.Map
+--- a/lean/OAI/NumberTheory/Transcendence/Deep/Gauss/Overfield.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Gauss/Overfield.lean
+@@ -344,7 +344,7 @@
+   intro c hc
+   choose b hb using fun j ↦ hc j trivial
+   show ‖c i‖ ≤ _
+-  simpa [finsetSum_coeff, coeff_monomial, eval₂_finsetSum, eval₂_monomial, hi, hb] using
++  simpa [finsetSum_coeff, coeff_monomial, eval₂_finsetSum, eval₂_monomial, hi, hb, Finsupp.single_apply] using
+     hx.norm_coeff_le (∑ j ∈ s, monomial j (b j)) i
+ 
+ include hx in
+@@ -472,7 +472,7 @@
+     0 < Module.finrank (↥K) Ω)
+   apply le_antisymm
+   · exact hr.trans_le ((natDegree_le_natDegree (minpoly.min _ _ hm hp)).trans_eq
+-      natDegree_X_pow_sub_C)
++      (natDegree_X_pow_sub_C _))
+   · simpa using (hx.linearIndependent_pow hn).fintype_card_le_finrank
+ 
+ end OAI.NumberTheory.Transcendence.IsGauss
+--- a/lean/OAI/NumberTheory/Transcendence/Drive/Algebra.lean
++++ b/OAI/NumberTheory/Transcendence/Drive/Algebra.lean
+@@ -128,7 +128,7 @@
+ 
+ lemma coord_one (z : Coord ι) :
+     (1 : AGL ι R).coord z = 0 ∨ (1 : AGL ι R).coord z = 1 := by
+-  cases z <;> simp [one_apply] <;> tauto
++  cases z <;> simp [Matrix.one_apply] <;> tauto
+ 
+ lemma coord_onBlock (j : J) (z : Coord ι) :
+     (∀ g : AGL (d j) R, (onBlock e j g).coord z = 0) ∨
+@@ -233,7 +233,7 @@
+   | lin i j | linInv i j =>
+     by_cases h : i = j
+     · simpa [h] using Real.one_le_exp hb
+-    · simpa [one_apply, h] using Real.exp_nonneg b
++    · simpa [Matrix.one_apply, h] using Real.exp_nonneg b
+ 
+ lemma SmallRep.integral (h : SmallRep D ρ) (g : AGL ι ℤ) :
+     ∃ M : Matrix W W ℤ,
+--- a/lean/OAI/NumberTheory/Transcendence/Drive/Fixed.lean
++++ b/OAI/NumberTheory/Transcendence/Drive/Fixed.lean
+@@ -98,7 +98,7 @@
+     Short b L (AGL.shift v) := by
+   refine ⟨AGL.shift_mem_upper .., ?_, hv⟩
+   intro i j
+-  by_cases h : i = j <;> simp [one_apply, h, hL]
++  by_cases h : i = j <;> simp [Matrix.one_apply, h, hL]
+ 
+ lemma Fixed.deploy (hv : Fixed x v) (i : ι) :
+     Deploy b Q x x (fun a => AGL.shift (a i • v)) := by
+--- a/lean/OAI/NumberTheory/Transcendence/Drive/Operations.lean
++++ b/OAI/NumberTheory/Transcendence/Drive/Operations.lean
+@@ -218,7 +218,7 @@
+ lemma sigma {V : ∀ i, Vertex K (δ i)} (hv : ∀ i, (V i).Ready Q) :
+     (Vertex.sigma V).Ready Q := by
+   induction h : Fintype.card ι using Nat.strong_induction_on generalizing ι with
+-  | h n ih =>
++  | ind n ih =>
+     cases isEmpty_or_nonempty ι
+     · exact Closure.empty _
+     · obtain ⟨i⟩ := ‹Nonempty ι›
+--- a/lean/OAI/NumberTheory/Transcendence/Drive/Step.lean
++++ b/OAI/NumberTheory/Transcendence/Drive/Step.lean
+@@ -139,7 +139,7 @@
+   change _ = if u' = step N (AGL.linear g) u ∧ r' = r then
+     ρ (relative (F.station y) (F.station x) (AGL.linear g)) j' j else 0
+   rw [ht.relative_eq]
+-  simp only [kroneckerMap_apply, simultaneous, of_apply, one_apply, ht.step_iff, hp]
++  simp only [kroneckerMap_apply, simultaneous, of_apply, Matrix.one_apply, ht.step_iff, hp]
+   split_ifs <;> simp_all
+ 
+ lemma lift_support (ht : Fits b y x t) (hp : ∀ g, run p g = ρ (AGL.linear g))
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Displacement/Amp.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Displacement/Amp.lean
+@@ -75,7 +75,7 @@
+   fromBlocks (1 ⊗ₖ P.Nᵀ) 0 0 (P.d • (1 : Matrix ν ν R))
+ 
+ lemma map_shape (f : R →+* S) (P : Pair ι R) : (shape ν P).map f = shape ν (P.map f) := by
+-  ext (_|_) (_|_) <;> simp [shape, one_apply, apply_ite f]
++  ext (_|_) (_|_) <;> simp [shape, Matrix.one_apply, apply_ite f]
+ 
+ variable [Fintype ι] [Fintype ν]
+ 
+@@ -83,8 +83,8 @@
+     shape ν P *ᵥ z = input P z := by
+   ext (⟨i, j⟩|i)
+   · simp [shape, mulVec, dotProduct, Fintype.sum_sum_type, Fintype.sum_prod_type,
+-      one_apply, ite_mul, input, block, mul_apply, mul_comm]
+-  · simp [shape, mulVec, dotProduct, one_apply, ite_mul, input]
++      Matrix.one_apply, ite_mul, input, block, Matrix.mul_apply, mul_comm]
++  · simp [shape, mulVec, dotProduct, Matrix.one_apply, ite_mul, input]
+ 
+ def row (P : Pair ι R) (m : Mon (Coord ι ν) J) : Mon (Coord ι ν) J → R :=
+   P.d ^ (J - m.val.degree) • affMat J (shape ν P) 0 m
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Displacement/Character.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Displacement/Character.lean
+@@ -238,9 +238,9 @@
+   have hc : ZClosed (H : Set (Pair ι)) := he.symm ▸ zClosed_zClosure
+   refine ⟨H, hc, ?_, Subset.antisymm ?_ ?_, ?_⟩
+   · rw [he]
+-    exact (DefinedOver.of_isRationalPoint fun _ hx => hx.2.1).zClosure
++    exact (DefinedOver.of_isRationalPoint fun _ hx => (And.left (And.right hx))).zClosure
+   · rw [he, image_subset_iff]
+-    exact zClosure_minimal (fun _ hx => hx.1) (hG.closed.preimage regular_fst)
++    exact zClosure_minimal (fun _ hx => (And.left hx)) (hG.closed.preimage regular_fst)
+   · obtain ⟨n, hn, lift'⟩ := lift s hs fs
+     refine (hG.facts.powers G hG.closed hG.connected hG.defined n hn).trans
+       (zClosure_minimal ?_ (hG.facts.fst_closed H hc))
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Displacement/Code.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Displacement/Code.lean
+@@ -401,9 +401,9 @@
+   have hp : LinearIndependent ℚ P := by
+     apply triangular H.linearIndependent_evalTrack P n
+     · rintro (_|j|j) (_|k|k) <;> simp [n] <;> omega
+-    · rintro (_|j|j) p <;> simp [P, n, tagRow, Polynomial.coeff_monomial]
++    · rintro (_|j|j) p <;> simp [P, n, tagRow, Polynomial.coeff_monomial, Finsupp.single_apply]
+     · rintro (_|j|j) p m h <;> simp [n] at h <;>
+-        simp [P, n, tagRow, Polynomial.coeff_monomial, Polynomial.coeff_C, h.ne] <;> omega
++        simp [P, n, tagRow, Polynomial.coeff_monomial, Finsupp.single_apply, Polynomial.coeff_C, h.ne] <;> omega
+   obtain ⟨t,ht,h⟩ := specializeIndependent hp hs
+   have he : H.ev t = fun i => (P i).eval t := by
+     funext i
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Displacement/Interpolation.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Displacement/Interpolation.lean
+@@ -73,8 +73,8 @@
+     | zero => simp
+     | succ n => simp only [Nat.succ_sub_one, pow_succ, mul_assoc, mul_neg, neg_mul]
+   funext i
+-  have hc := congrArg (fun q => Polynomial.coeff q i.val) hp
+-  simpa [p, finsetSum_coeff, coeff_monomial, Fin.val_inj] using hc
++  have hc := congrArg (fun q => AddMonoidAlgebra.coeff q i.val) hp
++  simpa [p, finsetSum_coeff, coeff_monomial, Finsupp.single_apply, Fin.val_inj] using hc
+ 
+ private theorem frame_bijective
+     {i₀ : Fin e} {c v : Matrix (Fin e) (Fin e) ℂ} {y : Fin e → ℂ}
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Kummer/Group.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Kummer/Group.lean
+@@ -21,10 +21,10 @@
+   inv := !![(a⁻¹ : Rˣ), -((a⁻¹ : Rˣ).val * b); 0, 1]
+   val_inv := by
+     ext i j
+-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
++    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+   inv_val := by
+     ext i j
+-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
++    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+ 
+ @[simp] theorem entry_val (a : Rˣ) (b : R) :
+     (entry a b).val = !![a.val, b; 0, 1] := rfl
+@@ -36,7 +36,7 @@
+ theorem entry_mul (a c : Rˣ) (b d : R) :
+     entry a b * entry c d = entry (a * c) (a * d + b) := by
+   ext i j
+-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
++  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+ 
+ theorem entry_inv (a : Rˣ) (b : R) :
+     (entry a b)⁻¹ = entry a⁻¹ (-((a⁻¹ : Rˣ).val * b)) := Units.ext rfl
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Lens/Generate.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lens/Generate.lean
+@@ -135,7 +135,7 @@
+   constructor
+   · rw [one_smul]
+     ext i j
+-    simp [variablePair, beval, mul_apply, glCopies_mulVec]
++    simp [variablePair, beval, Matrix.mul_apply, glCopies_mulVec]
+     rfl
+   · simp [variablePair]
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Lift/Budget.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Budget.lean
+@@ -134,9 +134,9 @@
+       · exact hg i j
+       · exact Pin.zero
+       · exact hℓ i j
+-      · simp [lin, one_apply]; split <;> [exact ht; exact Pin.zero]
++      · simp [lin, Matrix.one_apply]; split <;> [exact ht; exact Pin.zero]
+     · rintro (i|i) <;> [exact hu i; exact hv i]
+-  · rw [b.act_bad _ _ _ _ _ hp, one_apply]
++  · rw [b.act_bad _ _ _ _ _ hp, Matrix.one_apply]
+     split
+     · exact .one
+     · exact .zero
+@@ -147,11 +147,11 @@
+ 
+ private lemma pin_one {a : Type*} [DecidableEq a] {A : Matrix m n K} (i j : a) :
+     Pin A ((1 : Matrix a a K) i j) := by
+-  rw [one_apply]; split <;> [exact .one; exact .zero]
++  rw [Matrix.one_apply]; split <;> [exact .one; exact .zero]
+ 
+ private lemma pin_copies {a : Type*} [DecidableEq a] {A : Matrix m n K}
+     (i : a × m) (j : a × n) : Pin A ((1 ⊗ₖ A) i j) := by
+-  simp [one_apply]
++  simp [Matrix.one_apply]
+   split <;> [exact .entry ..; exact .zero]
+ 
+ lemma via_rawX {p : L.PadRule K}
+@@ -170,7 +170,7 @@
+ lemma via_rawY (dy : H → L.YDir L.Zn) (v : L.YDir K) (i j) :
+     L.book.Via v (L.rawY dy v i j) := by
+   rw [rawY, route_apply]
+-  simp [yBlock, one_apply]
++  simp [yBlock, Matrix.one_apply]
+   split_ifs
+   · apply L.book.via_act pin_one (fun _ _ => Pin.zero) .one _ (fun _ => Pin.zero)
+     exact fun k => Pin.entry k.2 k.1
+@@ -179,7 +179,7 @@
+ lemma System.via_refH {L : Layout} (S : L.System) (a : GL L.V ℤ) (g : Equiv.Perm H) (i j) :
+     L.book.Via (S.lin a) (S.refH a g i j) := by
+   rw [System.refH, route_apply]
+-  simp [HB, hBlock, one_apply]
++  simp [HB, hBlock, Matrix.one_apply]
+   split_ifs
+   · apply L.book.via_act pin_copies (fun _ _ => Pin.zero) .one
+       (fun _ => Pin.zero) (fun _ => Pin.zero)
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Lift/Close.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Close.lean
+@@ -143,11 +143,11 @@
+ open scoped MvPolynomialNorm
+ 
+ lemma variablesMat_degree (i j) : (P.variablesMat i j).totalDegree ≤ P.s.d := by
+-  simp [variablesMat, one_apply]
++  simp [variablesMat, Matrix.one_apply]
+   split_ifs <;> simp [AGL.totalDegree_symPoly_le]
+ 
+ lemma variablesMat_norm (i j) : ‖P.variablesMat i j‖ ≤ exp ((P.B.b : ℝ)^3) := by
+-  simp [variablesMat, one_apply]
++  simp [variablesMat, Matrix.one_apply]
+   split
+   · refine (AGL.norm_symPoly_le _ _).trans ?_
+     scl only [P.cardInputs, P.s.d_le, P.large]
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Lift/Completion.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Completion.lean
+@@ -112,7 +112,7 @@
+       | inl => simp [Finsupp.single_apply]
+       | inr j =>
+         have : i = Sum.inr j := by
+-          cases i <;> contrapose! hij <;> simp_all [lin, one_apply]
++          cases i <;> contrapose! hij <;> simp_all [lin, Matrix.one_apply]
+         simp [this]
+   have hd := h.1.trans hp
+   exact ⟨hd, b.powers_surj _ hd fun i =>
+@@ -156,15 +156,15 @@
+       (A *ᵥ u' + u) (ℓ *ᵥ u' + t • v' + v) := by
+   ext p q
+   by_cases hp : b.Good p
+-  · rw [act_good _ _ _ _ _ _ hp, ← raw_mul _ _ _ _ _ _ _ _ _ _ _ hp, mul_apply, mul_apply]
++  · rw [act_good _ _ _ _ _ _ hp, ← raw_mul _ _ _ _ _ _ _ _ _ _ _ hp, Matrix.mul_apply, Matrix.mul_apply]
+     refine Finset.sum_congr rfl fun k _ => ?_
+     rw [act_good _ _ _ _ _ _ hp]
+     by_cases hk : b.raw A ℓ t u v p k = 0
+     · simp [hk]
+     rw [act_good _ _ _ _ _ _ (show b.Good k from
+       (b.support A ℓ t u v hp _ (mem_support_iff.mpr hk)).1)]
+-  · rw [mul_apply]
+-    simp [b.act_bad _ _ _ _ _ hp, one_apply]
++  · rw [Matrix.mul_apply]
++    simp [b.act_bad _ _ _ _ _ hp, Matrix.one_apply]
+ 
+ end Comp
+ 
+@@ -179,7 +179,7 @@
+ lemma map_lin (φ : R →+* S) :
+     (b.lin A ℓ t).map φ = b.lin (A.map φ) (ℓ.map φ) (φ t) := by
+   ext i j
+-  cases i <;> cases j <;> simp [lin, one_apply]
++  cases i <;> cases j <;> simp [lin, Matrix.one_apply]
+   split_ifs <;> simp
+ 
+ lemma map_raw (φ : R →+* S) :
+@@ -196,7 +196,7 @@
+   simp only [act, Matrix.map_apply, of_apply]
+   split_ifs
+   · exact congrFun (congrFun (b.map_raw A ℓ t u v φ) p) q
+-  · simp [one_apply]
++  · simp [Matrix.one_apply]
+ 
+ def H := b.act A 0 1 0 0
+ def X := b.act 1 ℓ 1 0 0
+@@ -301,13 +301,13 @@
+   by_cases hp : b.Good p
+   · have hl : b.lin 1 0 t = diagonal (Sum.elim (fun _ => 1) fun _ => t) := by
+       ext i j
+-      cases i <;> cases j <;> simp [lin, diagonal_apply, one_apply]
++      cases i <;> cases j <;> simp [lin, diagonal_apply, Matrix.one_apply]
+     rw [b.act_good _ _ _ _ _ hp, raw, subMat_apply, hl,
+         show Sum.elim (0 : b.σ → R) (0 : b.τ → R) = 0 by ext i; cases i <;> rfl,
+         monoEval_affine_diagonal, coeff_monomial_apply, weight, ite_eq_left hp]
+     simp [b.powers_injective.eq_iff, monoEval_prod, Fintype.prod_sum_type,
+       Finset.prod_pow_eq_pow_sum, wt]
+-  · rw [b.act_bad _ _ _ _ _ hp, weight, ite_eq_right hp, pow_zero, one_apply]
++  · rw [b.act_bad _ _ _ _ _ hp, weight, ite_eq_right hp, pow_zero, Matrix.one_apply]
+ 
+ /-- On rows not belonging to the completion, a z translation factors
+ across central cells. -/
+@@ -337,9 +337,9 @@
+       (Nat.mul_le_mul_right _ hp)
+     refine coeff_affine_prop (fun p => totalDegree p ≤ r) (by simp) (fun j => ?_)
+       (by cases i <;> simp)
+-    cases i <;> cases j <;> simp [lin, hA, one_apply]
++    cases i <;> cases j <;> simp [lin, hA, Matrix.one_apply]
+     split_ifs <;> simp
+-  · rw [b.act_bad _ _ _ _ _ hp, one_apply]
++  · rw [b.act_bad _ _ _ _ _ hp, Matrix.one_apply]
+     split_ifs <;> simp
+ 
+ lemma norm_H_le {R : Type*} [SeminormedCommRing R] [NormOneClass R] {r : ℝ} (hr : 1 ≤ r)
+@@ -354,10 +354,10 @@
+     refine (norm_subMat_le (zero_le_one.trans hbase)
+       (norm_affine_le (fun i j => ?_) (fun i => by cases i <;> simp [hr0])) _ _ _ _).trans
+       (pow_le_pow_right₀ hbase hp)
+-    cases i <;> cases j <;> simp [lin, one_apply, hA, hr0]
++    cases i <;> cases j <;> simp [lin, Matrix.one_apply, hA, hr0]
+     split_ifs <;> simp [hr, hr0]
+   · refine le_trans ?_ (one_le_pow₀ hbase)
+-    rw [b.act_bad _ _ _ _ _ hp, one_apply]
++    rw [b.act_bad _ _ _ _ _ hp, Matrix.one_apply]
+     split_ifs <;> simp
+ 
+ end Complexity
+@@ -446,7 +446,7 @@
+   have hl (i) : e (f (.inl i)) = MvPolynomial.map C (affine A 0 i) := by
+     simp [f, affine, lin, Fintype.sum_sum_type, e]
+   have hr (i) : e (f (.inr i)) = C (MvPolynomial.X i) := by
+-    simp [f, affine, lin, Fintype.sum_sum_type, e, one_apply]
++    simp [f, affine, lin, Fintype.sum_sum_type, e, Matrix.one_apply]
+   change coeff (b.powers q) (monoEval (b.powers p) f) = _
+   have h :
+       e (monoEval (b.powers p) f) = MvPolynomial.map C (monoEval p.1.val (affine A 0)) *
+@@ -465,7 +465,7 @@
+     cases i <;> rfl
+   erw [he, ← coeff_coeff_sumAlgEquiv, h, mul_comm, coeff_C_mul_apply, coeff_map_apply,
+     mul_comm, coeff_C_mul_apply,
+-    monoEval_X, coeff_monomial_apply, affMat_apply, one_apply]
++    monoEval_X, coeff_monomial_apply, affMat_apply, Matrix.one_apply]
+   simp [hi.eq_iff]
+ 
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Lift/Grid.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Grid.lean
+@@ -54,7 +54,7 @@
+ 
+ lemma onCells_apply (a : L.Cell → Matrix D D ℂ) (i j) :
+     L.onCells a i j = if i.1 = j.1 then ∏ c, a c (i.2 c) (j.2 c) else 0 := by
+-  simp [onCells, one_apply, piKronecker_apply]
++  simp [onCells, Matrix.one_apply, piKronecker_apply]
+ 
+ lemma onCells_diagonal [DecidableEq D] (w : L.Cell → D → ℂ) :
+     L.onCells (fun c => diagonal (w c)) = diagonal (fun i => ∏ c, w c (i.2 c)) := by
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Lift/Letters.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Letters.lean
+@@ -76,8 +76,8 @@
+     A * P.insertY d v = P.insertY d (A *ᵥ v) := by
+   ext j c
+   by_cases h : c = d.c
+-  · simp [mul_apply, insertY, h, mulVec, dotProduct]
+-  · simp [mul_apply, insertY, h]
++  · simp [Matrix.mul_apply, insertY, h, mulVec, dotProduct]
++  · simp [Matrix.mul_apply, insertY, h]
+ 
+ lemma linear_dirY (g : GL P.s.ι R) :
+     (AGL.sym P.s.d (AGL.linear g)).val * castZ[R] (P.dirY d b) =
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Lift/Raw.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Raw.lean
+@@ -43,7 +43,7 @@
+     (P.grad d m).mat = blockDiagonal fun _ => P.level d := by
+   ext ⟨⟨u,t⟩,s⟩ ⟨⟨v,t'⟩,s'⟩
+   simp only [grad, Instructions.flat, level, Book.scale_eq, signal, diagonal_apply, wt,
+-    blockDiagonal_apply, kroneckerMap_apply, one_apply, Prod.mk.injEq]
++    blockDiagonal_apply, kroneckerMap_apply, Matrix.one_apply, Prod.mk.injEq]
+   by_cases h : s = s'
+   · by_cases he : t = t' <;> simp [h, he]
+   · simp [h]
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Lift/Save.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Save.lean
+@@ -109,7 +109,7 @@
+   · rw [logCard_unit]; exact logCard_nonneg _
+   rintro a i' ⟨z',x'⟩ j' i ⟨z,x⟩ j
+   simp only [serve, parade, reindex_apply, submatrix_apply, relabel, Equiv.coe_fn_symm_mk,
+-    of_apply, Prod.mk.injEq, P.sig_swap_injective.eq_iff, and_true, one_apply,
++    of_apply, Prod.mk.injEq, P.sig_swap_injective.eq_iff, and_true, Matrix.one_apply,
+     Fintype.sum_unique, ite_mul, one_mul, zero_mul, ← ite_and]
+   exact if_congr ⟨fun h => ⟨h.2.2,h.2.1,h.1⟩, fun h => ⟨h.2.2,h.2.1,h.1⟩⟩ rfl rfl
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Lift/Signals.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Signals.lean
+@@ -80,7 +80,7 @@
+ lemma copies_atKey (A : GL P.V R) (p) :
+     (Groups.glCopies P.Key A).val * P.atKey R p = P.atKey R p * A.val := by
+   ext ⟨q,v⟩ w
+-  simp [mul_apply, atKey, Groups.glCopies_val_apply]
++  simp [Matrix.mul_apply, atKey, Groups.glCopies_val_apply]
+ 
+   by_cases h : q = p <;> simp [h]
+ 
+@@ -97,8 +97,8 @@
+   change _ = (castZ[R] (P.select i k (u a)) * A.val) t v
+   rw [← copies_select]
+   simp only [repeatRows]
+-  rw [mul_apply, Fintype.sum_prod_type]
+-  simp [one_apply]
++  rw [Matrix.mul_apply, Fintype.sum_prod_type]
++  simp [Matrix.one_apply]
+   rfl
+ 
+ /-- Central argument after contraction by M. -/
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Lift/Tile.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Tile.lean
+@@ -241,7 +241,7 @@
+     · rw [Coord.change_smul, Coord.comp_symm_eq, Coord.comp_symm_eq, Coord.comp_change,
+         C.here_edge S s t he (hc _ _ h), Coord.change_one]
+       ext
+-      simp [he, one_apply]
++      simp [he, Matrix.one_apply]
+   · rw [ite_eq_right he, Coord.change_zero]
+     ext
+     simp [he]
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Lift/Weyl.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Lift/Weyl.lean
+@@ -276,7 +276,7 @@
+       if t.2.1 = s.2.1 ∧ t.1.2 = s.1.2 then
+         a (t.2.2, t.1.1) (s.2.2, s.1.1) else 0 := by
+   change a (t.2.2,t.1.1) (s.2.2,s.1.1) * (1 : Matrix _ _ R) (t.2.1, t.1.2) (s.2.1, s.1.2) = _
+-  simp [one_apply]
++  simp [Matrix.one_apply]
+ 
+ lemma map_inflate [Semiring S] (φ : R →+* S) :
+     (L.inflate a).map φ = L.inflate (a.map φ) := by
+@@ -318,7 +318,7 @@
+ 
+ lemma sense_mul [Semiring R] (ℓ : L.T → R) (a : Matrix L.Lens α R) (i j) :
+     (L.sense ℓ * a) i j = ℓ ⬝ᵥ fun t => a (i,t) j := by
+-  rw [mul_apply, Fintype.sum_prod_type]
++  rw [Matrix.mul_apply, Fintype.sum_prod_type]
+   simp [sense, dotProduct]
+ 
+ def repeatRows [CommSemiring R] (r : GL L.T R) : GL L.Lens R where
+@@ -331,7 +331,7 @@
+     L.cell ((L.repeatRows r).val * z) c = r.val *ᵥ L.cell z c := by
+   ext i
+   change ((((1 : Matrix L.Row L.Row R) ⊗ₖ r.val) * z) (c.2,i) c.1) = _
+-  simp [mul_apply, Fintype.sum_prod_type, one_apply, mulVec, dotProduct, cell]
++  simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.one_apply, mulVec, dotProduct, cell]
+ 
+ end Sense
+ 
+@@ -577,7 +577,7 @@
+   rw [blockAt_apply, wire, inflate_apply]
+   by_cases he : t.1 = s.1
+   · rw [ite_eq_left he]
+-    simp [bare, HB, hBlock, he, one_apply]
++    simp [bare, HB, hBlock, he, Matrix.one_apply]
+   · rw [ite_eq_right he]
+     simp [he]
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/ME/Arc.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/ME/Arc.lean
+@@ -146,7 +146,7 @@
+   rw [natCast_le_analyticOrderAt_iff_coeff_taylorSeries h0]
+   intro n hn
+   induction n using Nat.strong_induction_on with
+-  | h n ih =>
++  | ind n ih =>
+     have hn' : n ≤ analyticOrderAt f 0 :=
+       (natCast_le_analyticOrderAt_iff_coeff_taylorSeries h0 n).mpr
+         fun i h => ih i h (h.trans hn)
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/ME/Hermite.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/ME/Hermite.lean
+@@ -77,7 +77,7 @@
+         iterate_derivative_X_pow_eq_C_mul, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X]
+       exact congrFun (congrFun ha i) ⟨n, hn⟩
+   funext r
+-  have := congrArg (fun p => coeff p r.val) h
++  have := congrArg (fun p => AddMonoidAlgebra.coeff p r.val) h
+   simpa [finsetSum_coeff, coeff_C_mul, coeff_X_pow, Fin.val_injective.eq_iff] using this
+ 
+ theorem jets_bijective (hx : Function.Injective x) (hm : N = ∑ i, m i) :
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/ME/Test.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/ME/Test.lean
+@@ -318,7 +318,7 @@
+     exact hs.mono fun x hx => by
+       simpa only [Set.mem_ofPred_eq, IsRoot, eval_finsetSum, eval_mul, eval_C,
+         eval_pow, eval_X] using h x hx
+-  have hz := congrArg (fun p => coeff p (n i)) he
++  have hz := congrArg (fun p => AddMonoidAlgebra.coeff p (n i)) he
+   simpa [finsetSum_coeff, coeff_C_mul, coeff_X_pow, hinj.eq_iff] using hz
+ 
+ private lemma extract_modular_part (a : Coeff k d) (h : ∀ v, columns v a = 0)
+--- a/lean/OAI/NumberTheory/Transcendence/Exponential/Probe/Primes.lean
++++ b/OAI/NumberTheory/Transcendence/Exponential/Probe/Primes.lean
+@@ -46,7 +46,7 @@
+       mul_pos hder (pow_pos hx _))
+   let d := P.natDegree + 1
+   have hbound : ∀ᶠ x in atTop, P.eval x ≤ x^d := by
+-    have ht := P.div_tendsto_atTop_zero_of_degree_lt (X^d) (by
++    have ht := P.div_tendsto_atTop_zero_of_degree_lt (Q := X^d) (by
+       rw [degree_X_pow]
+       exact degree_le_natDegree.trans_lt (WithBot.coe_lt_coe.mpr (Nat.lt_succ_self _)))
+     filter_upwards [eventually_gt_atTop 0, ht.eventually (ge_mem_nhds zero_lt_one)] with x hx hu
+--- a/lean/OAI/NumberTheory/Transcendence/Geo/Betti/Path.lean
++++ b/OAI/NumberTheory/Transcendence/Geo/Betti/Path.lean
+@@ -247,8 +247,9 @@
+ def loopClass (p : Path x x) : Additive (FundamentalGroup X x) :=
+   Additive.ofMul (FundamentalGroup.fromPath ⟦p⟧)
+ 
+-lemma loopClass_surjective : Function.Surjective (loopClass (x := x)) := fun q =>
+-  Quotient.exists_rep (FundamentalGroup.toPath q.toMul)
++lemma loopClass_surjective : Function.Surjective (loopClass (x := x)) := fun q => by
++  obtain ⟨p, hp⟩ := Quotient.exists_rep (FundamentalGroup.toPath q.toMul)
++  exact ⟨p, by simp only [loopClass, hp]; rfl⟩
+ 
+ @[simp] lemma loopClass_trans (p q : Path x x) :
+     loopClass (p.trans q) = loopClass q + loopClass p := rfl
+@@ -313,18 +314,20 @@
+ 
+ private lemma closePath_trans (p : Path x y) (q : Path y z) :
+     closePath l (p.trans q) = closePath l q + closePath l p := by
+-  change FundamentalGroup.toPath (closePath l (p.trans q)).toMul =
++  have key : FundamentalGroup.toPath (closePath l (p.trans q)).toMul =
+       (FundamentalGroup.toPath (closePath l p).toMul).trans
+-        (FundamentalGroup.toPath (closePath l q).toMul)
+-  rw [closePath_as, closePath_as, closePath_as, mk_trans]
+-  simp only [trans_assoc]
+-  rw [← trans_assoc (mk (l y)).symm, symm_trans, refl_trans]
++        (FundamentalGroup.toPath (closePath l q).toMul) := by
++    rw [closePath_as, closePath_as, closePath_as, mk_trans]
++    simp only [trans_assoc]
++    rw [← trans_assoc (mk (l y)).symm, symm_trans, refl_trans]
++  exact congrArg (fun z => Additive.ofMul (FundamentalGroup.fromPath z)) key
+ 
+ private lemma closePath_hom {p q : Path x y} (h : p.Homotopic q) :
+     closePath l p = closePath l q := by
+-  change FundamentalGroup.toPath (closePath l p).toMul =
+-    FundamentalGroup.toPath (closePath l q).toMul
+-  rw [closePath_as, closePath_as, show mk p = mk q from Quotient.sound h]
++  have key : FundamentalGroup.toPath (closePath l p).toMul =
++      FundamentalGroup.toPath (closePath l q).toMul := by
++    rw [closePath_as, closePath_as, show mk p = mk q from Quotient.sound h]
++  exact congrArg (fun z => Additive.ofMul (FundamentalGroup.fromPath z)) key
+ 
+ end
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Geo/Betti/Turn.lean
++++ b/OAI/NumberTheory/Transcendence/Geo/Betti/Turn.lean
+@@ -205,7 +205,8 @@
+     · intro u v h
+       obtain ⟨p,rfl⟩ := loopClass_surjective u
+       obtain ⟨q,rfl⟩ := loopClass_surjective v
+-      exact Quotient.sound (homotopic_iff_wind.mpr h)
++      exact congrArg (fun z => Additive.ofMul (FundamentalGroup.fromPath z))
++        (Quotient.sound (homotopic_iff_wind.mpr h))
+     · intro n
+       let p := ofLog x x (n * τ)
+         (by rw [Complex.exp_int_mul_two_pi_mul_I,div_self x.ne_zero])
+--- a/lean/OAI/NumberTheory/Transcendence/Geo/Cx/Actions.lean
++++ b/OAI/NumberTheory/Transcendence/Geo/Cx/Actions.lean
+@@ -137,14 +137,14 @@
+ @[implicit_reducible]
+ def scalarEnd (X : Cx) : X.Scalar (End X) where
+   inst i := {
+-    smul := fun f x => f.f i x
++    smul := fun f x => f.asHom.f i x
+     smul_add _ := map_add _
+     smul_zero _ := map_zero _
+     one_smul _ := rfl
+     mul_smul _ _ _ := rfl
+     add_smul _ _ _ := rfl
+     zero_smul _ := rfl }
+-  d_smul _ f _ := f.comm ..
++  d_smul _ f _ := f.asHom.comm ..
+ 
+ /-- Action from a ring hom into cochain endomorphisms. -/
+ @[implicit_reducible]
+@@ -153,14 +153,14 @@
+   X.compHom f
+ 
+ def smulEnd (X : Cx) (R : Type*) [Ring R] [X.Scalar R] : R →+* End X where
+-  toFun := X.smulMap
+-  map_zero' := Hom.ext (fun _ _ => zero_smul _ _)
+-  map_add' _ _ := Hom.ext (fun _ _ => add_smul _ _ _)
+-  map_one' := Hom.ext (fun _ _ => one_smul _ _)
+-  map_mul' _ _ := Hom.ext (fun _ _ => mul_smul _ _ _)
++  toFun r := .of (X.smulMap r)
++  map_zero' := End.ext (Hom.ext (fun _ _ => zero_smul _ _))
++  map_add' _ _ := End.ext (Hom.ext (fun _ _ => add_smul _ _ _))
++  map_one' := End.ext (Hom.ext (fun _ _ => one_smul _ _))
++  map_mul' _ _ := End.ext (Hom.ext (fun _ _ => mul_smul _ _ _))
+ 
+ @[simp] lemma smulEnd_apply [X.Scalar R] (r : R) :
+-    (X.smulEnd R r : X ⟶ₖ X) = X.smulMap r := rfl
++    (X.smulEnd R r).asHom = X.smulMap r := rfl
+ 
+ lemma Scalar.ext {a b : X.Scalar R}
+     (h : @Scalar.inst X R _ a = @Scalar.inst X R _ b) : a = b := by
+--- a/lean/OAI/NumberTheory/Transcendence/Geo/Point/Aff.lean
++++ b/OAI/NumberTheory/Transcendence/Geo/Point/Aff.lean
+@@ -1,5 +1,6 @@
+ module
+ 
++public import Mathlib.RingTheory.FiniteStability
+ public import OAI.NumberTheory.Transcendence.Geo.Point.Cart
+ 
+ /-! # Affine SFT schemes -/
+--- a/lean/OAI/NumberTheory/Transcendence/Geo/Simplicial/Shuffle.lean
++++ b/OAI/NumberTheory/Transcendence/Geo/Simplicial/Shuffle.lean
+@@ -320,7 +320,7 @@
+       sh hq (fun β γ => sh hr (fun α ν => f α (ν ≫ β) (ν ≫ γ))) := by
+   change left hp hl f = right hq hr f
+   induction n using Nat.strong_induction_on generalizing a b c p q with
+-  | h n ih =>
++  | ind n ih =>
+     cases a with
+     | zero =>
+       obtain rfl : b = p := by omega
+--- a/lean/OAI/NumberTheory/Transcendence/Groups/Affine/Descent.lean
++++ b/OAI/NumberTheory/Transcendence/Groups/Affine/Descent.lean
+@@ -124,8 +124,8 @@
+ theorem ZClosed.zClosure_isRationalPoint (hs : ZClosed s) (hd : DefinedOver K s) :
+     zClosure {x | x ∈ s ∧ IsRationalPoint K x} = s := by
+   set t := {x | x ∈ s ∧ IsRationalPoint K x}
+-  have ht : DefinedOver K t := .of_isRationalPoint fun _ h => h.2
+-  apply Set.Subset.antisymm (zClosure_minimal (fun _ h => h.1) hs)
++  have ht : DefinedOver K t := .of_isRationalPoint fun _ h => (And.right h)
++  apply Set.Subset.antisymm (zClosure_minimal (fun _ h => (And.left h)) hs)
+   rw [← ht.zClosureOver_eq]
+   have := hs.affine
+   have := hd.finiteType_rcoords
+@@ -147,11 +147,11 @@
+ theorem ZConstructible.zClosure_isRationalPoint_of_closure (hs : ZConstructible s)
+     (hd : DefinedOver K (zClosure s)) :
+     zClosure {x | x ∈ s ∧ IsRationalPoint K x} = zClosure s := by
+-  apply Set.Subset.antisymm (zClosure_mono fun _ h => h.1)
++  apply Set.Subset.antisymm (zClosure_mono fun _ h => (And.left h))
+   obtain ⟨u,hu,hsub,hde⟩ := hs.exists_relative_dense_open subset_zClosure (Subset.refl _)
+   refine hde.trans (zClosure_minimal ?_ zClosed_zClosure)
+   rw [inter_comm, ← zClosed_zClosure.zClosure_isRationalPoint hd]
+-  exact hu.inter_zClosure.trans (zClosure_mono fun _ h => ⟨hsub ⟨h.2.1,h.1⟩,h.2.2⟩)
++  exact hu.inter_zClosure.trans (zClosure_mono fun _ h => ⟨hsub ⟨(And.left (And.right h)),(And.left h)⟩,h.2.2⟩)
+ 
+ theorem ZConstructible.zClosure_isRationalPoint (hs : ZConstructible s)
+     (hd : DefinedOver K s) :
+@@ -179,7 +179,7 @@
+   have e := ht'.zClosure_dense_inter (fun x (hx : x ∈ q) => hx.1) hq.ge
+   rw [zClosure_zClosure] at e
+   rw [← ht.inter_zClosure_eq, ← e]
+-  exact hs.inter (DefinedOver.of_isRationalPoint fun _ h => h.1.2).zClosure
++  exact hs.inter (DefinedOver.of_isRationalPoint fun _ h => (And.right (And.left h))).zClosure
+ 
+ /-- Closure with all conjugates preserves irreducibility. -/
+ theorem ZIrreducible.zClosureOver_irreducible (hs : ZIrreducible s) :
+--- a/lean/OAI/NumberTheory/Transcendence/Groups/Affine/Rational.lean
++++ b/OAI/NumberTheory/Transcendence/Groups/Affine/Rational.lean
+@@ -378,7 +378,7 @@
+ theorem Regular.eq_zero_of_mem_zClosureOver {f : X → ℂ} (hf : Regular f)
+     (he : EquivariantOver K f) (h : ∀ y ∈ s, f y = 0) (hx : x ∈ zClosureOver K s) :
+     f x = 0 :=
+-  zClosureOver_minimal h hf.zClosed_eq_zero
++  zClosureOver_minimal (fun y hy => h y hy) hf.zClosed_eq_zero
+     ((definedOver_singleton_iff.mpr isRationalPoint_zero).preimage he) hx
+ 
+ theorem ZClosed.exists_equivariantOver (hs : ZClosed s) (hd : DefinedOver K s) (hx : x ∉ s) :
+--- a/lean/OAI/NumberTheory/Transcendence/Groups/Affine/Units.lean
++++ b/OAI/NumberTheory/Transcendence/Groups/Affine/Units.lean
+@@ -232,7 +232,7 @@
+   · intro hf
+     obtain ⟨p, n, hp⟩ := hf.exists_polynomial_units
+     refine ⟨Polynomial.toLaurent p * T (-(n : ℤ)), fun x => ?_⟩
+-    rw [map_mul, laurentEval_toLaurent, laurentEval_T, ← hp, zpow_neg, zpow_natCast,
++    rw [map_mul, laurentEval_toLaurent, laurentEval_T, ← hp, _root_.zpow_neg, zpow_natCast,
+       mul_inv_cancel_right₀ (pow_ne_zero _ x.ne_zero)]
+   · rintro ⟨p, h⟩
+     exact (regular_id.laurentEval p).congr h
+--- a/lean/OAI/NumberTheory/Transcendence/Groups/Group/Basic.lean
++++ b/OAI/NumberTheory/Transcendence/Groups/Group/Basic.lean
+@@ -625,7 +625,7 @@
+     refine le_antisymm (le_inf (zIdentityComponent_mono h) (zIdentityComponent_le G))
+       (ZConnected.le_zIdentityComponent (ZIrreducible.zConnected ?_) inf_le_right)
+     rw [← zIrreducible_zClosure_iff,
+-      Subset.antisymm (zClosure_mono (fun _ hx => hx.1)) (zClosure_minimal hd' zClosed_zClosure)]
++      Subset.antisymm (zClosure_mono (fun x (hx : x ∈ ((zIdentityComponent H ⊓ G : Subgroup X) : Set X)) => (Subgroup.mem_inf.mp hx).1)) (zClosure_minimal hd' zClosed_zClosure)]
+     exact (zIrreducible_zIdentityComponent H).zClosure
+   exact ⟨he', he'.symm ▸ hd'⟩
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Groups/Group/Relations.lean
++++ b/OAI/NumberTheory/Transcendence/Groups/Group/Relations.lean
+@@ -109,9 +109,9 @@
+   intro g _
+   cases b
+   · have h := congrArg (fun x : Matrix n n ℂ => x i j) g.mul_inv
+-    simpa [mul_apply, glVars, one_apply, sub_eq_zero] using h
++    simpa [Matrix.mul_apply, glVars, Matrix.one_apply, sub_eq_zero] using h
+   · have h := congrArg (fun x : Matrix n n ℂ => x i j) g.inv_mul
+-    simpa [mul_apply, glVars, one_apply, sub_eq_zero] using h
++    simpa [Matrix.mul_apply, glVars, Matrix.one_apply, sub_eq_zero] using h
+ 
+ end
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Groups/RSys/Block.lean
++++ b/OAI/NumberTheory/Transcendence/Groups/RSys/Block.lean
+@@ -134,7 +134,7 @@
+ 
+ lemma glCopies_val_apply (x : GL ι R) (ij kl : J × ι) :
+     (glCopies J x).val ij kl = if ij.1 = kl.1 then x.val ij.2 kl.2 else 0 := by
+-  simp [glCopies_val, one_apply]
++  simp [glCopies_val, Matrix.one_apply]
+ 
+ lemma map_glCopies (σ : R →+* S) (x : GL ι R) :
+     GeneralLinearGroup.map σ (glCopies J x) =
+--- a/lean/OAI/NumberTheory/Transcendence/Groups/RSys/ISum.lean
++++ b/OAI/NumberTheory/Transcendence/Groups/RSys/ISum.lean
+@@ -168,7 +168,7 @@
+       ⦃A : RSys K I a⦄ (e : a ≃ b), P A → P (A.reindex e))
+     (h : ∀ i, P (X i)) : P (iSum X) := by
+   induction hk : Fintype.card ι using Nat.strong_induction_on generalizing ι with
+-  | h k ih =>
++  | ind k ih =>
+     cases isEmpty_or_nonempty ι with
+     | inl _ => exact empty _
+     | inr ne =>
+--- a/lean/OAI/NumberTheory/Transcendence/Groups/RSys/Rational.lean
++++ b/OAI/NumberTheory/Transcendence/Groups/RSys/Rational.lean
+@@ -377,7 +377,7 @@
+       Submodule.span ℂ {v | v ∈ S ∧ IsRationalPoint K v} = S := by
+   refine ⟨DefinedOver.span_rat, fun h => ?_⟩
+   rw [← h]
+-  exact (DefinedOver.of_isRationalPoint (fun _ hv => hv.2)).sub_span
++  exact (DefinedOver.of_isRationalPoint (fun _ hv => (Set.mem_setOf_eq ▸ hv).2)).sub_span
+ 
+ lemma DefinedOver.le_of_rat (h : DefinedOver K (SetLike.coe S))
+     {U : Submodule ℂ (n → ℂ)}
+--- a/lean/OAI/NumberTheory/Transcendence/Hermite.lean
++++ b/OAI/NumberTheory/Transcendence/Hermite.lean
+@@ -77,7 +77,7 @@
+         iterate_derivative_X_pow_eq_C_mul, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X]
+       exact congrFun (congrFun ha i) ⟨n, hn⟩
+   funext r
+-  have := congrArg (fun p => coeff p r.val) h
++  have := congrArg (fun p : Polynomial K => p.coeff r.val) h
+   simpa [finsetSum_coeff, coeff_C_mul, coeff_X_pow, Fin.val_injective.eq_iff] using this
+ 
+ theorem jets_bijective (hx : Function.Injective x) (hm : N = ∑ i, m i) :
+--- a/lean/OAI/NumberTheory/Transcendence/MatrixApprox/Basic.lean
++++ b/OAI/NumberTheory/Transcendence/MatrixApprox/Basic.lean
+@@ -233,7 +233,7 @@
+   · simpa using (Real.exp_pos a).le
+ 
+ theorem one [DecidableEq m] : MatSmall 0 (1 : Matrix m m K) := by
+-  intro i j; rw [one_apply]; split <;> simp
++  intro i j; rw [Matrix.one_apply]; split <;> simp
+ 
+ end MatSmall
+ end small
+--- a/lean/OAI/NumberTheory/Transcendence/MatrixApprox/Coords.lean
++++ b/OAI/NumberTheory/Transcendence/MatrixApprox/Coords.lean
+@@ -395,7 +395,7 @@
+ omit [Fintype m] [Fintype n] in
+ theorem reindex_one [One K] [Zero K] [DecidableEq m] [DecidableEq n] (e : m ≃ n) :
+     reindex e e (1 : Matrix m m K) = 1 := by
+-  ext; simp only [reindex_apply, submatrix_apply, one_apply, EmbeddingLike.apply_eq_iff_eq]
++  ext; simp only [reindex_apply, submatrix_apply, Matrix.one_apply, EmbeddingLike.apply_eq_iff_eq]
+ 
+ omit [Fintype m] [Fintype n] [Fintype p] [Fintype q] in
+ theorem map_reindex (e : m ≃ p) (f : n ≃ q) (A : Matrix m n K) (σ : K → L) :
+--- a/lean/OAI/NumberTheory/Transcendence/MatrixApprox/DFT.lean
++++ b/OAI/NumberTheory/Transcendence/MatrixApprox/DFT.lean
+@@ -20,14 +20,14 @@
+   mat_inv := by
+     intro
+     ext ξ η
+-    simp only [mul_apply, of_apply, one_apply, ← mul_div_assoc, ← Finset.sum_div,
++    simp only [Matrix.mul_apply, of_apply, Matrix.one_apply, ← mul_div_assoc, ← Finset.sum_div,
+       ← AddChar.sub_apply]
+     rw [AddChar.sum_eq_ite]
+     simp [sub_eq_zero, ite_div, card_ne_zero]
+   inv_mat := by
+     intro
+     ext x y
+-    simp only [mul_apply, of_apply, one_apply, div_mul_eq_mul_div, ← Finset.sum_div,
++    simp only [Matrix.mul_apply, of_apply, Matrix.one_apply, div_mul_eq_mul_div, ← Finset.sum_div,
+       ← AddChar.map_add_eq_mul]
+     rw [AddChar.sum_apply_eq_ite]
+     simp [neg_add_eq_zero, ite_div, card_ne_zero]
+@@ -72,7 +72,7 @@
+   dsimp only
+   rw [Coord.change_eq_iff_comm, ← Matrix.mul_assoc, mul_basisMap]
+   ext ⟨ξ,i⟩ ⟨x,j⟩
+-  simp [dft_mat_apply, AddChar.map_add_eq_mul, one_apply]
++  simp [dft_mat_apply, AddChar.map_add_eq_mul, Matrix.one_apply]
+   split_ifs with h
+   · subst j; ring
+   · ring
+--- a/lean/OAI/NumberTheory/Transcendence/MatrixApprox/Factor.lean
++++ b/OAI/NumberTheory/Transcendence/MatrixApprox/Factor.lean
+@@ -38,13 +38,13 @@
+ 
+ theorem basisMap_apply [DecidableEq m] (f : n → m) (i j) :
+     basisMap K f i j = if i = f j then 1 else 0 := by
+-  simp only [basisMap, submatrix_apply, one_apply, id_eq]
++  simp only [basisMap, submatrix_apply, Matrix.one_apply, id_eq]
+   congr
+ 
+ @[simp]
+ theorem basisMap_id [DecidableEq m] :
+     basisMap K (id : m → m) = 1 := by
+-  ext; rw [basisMap_apply, one_apply]; rfl
++  ext; rw [basisMap_apply, Matrix.one_apply]; rfl
+ 
+ theorem basisMap_transpose (e : m ≃ n) :
+     (basisMap K e)ᵀ = basisMap K e.symm := by
+@@ -71,13 +71,13 @@
+     A * basisMap K f = A.submatrix id f := by
+   classical
+   ext
+-  simp [mul_apply, basisMap_apply]
++  simp [Matrix.mul_apply, basisMap_apply]
+ 
+ theorem basisMap_transpose_mul [Fintype m] (f : p → m) (A : Matrix m n K) :
+     (basisMap K f)ᵀ * A = A.submatrix f id := by
+   classical
+   ext
+-  simp [mul_apply, basisMap_apply]
++  simp [Matrix.mul_apply, basisMap_apply]
+ 
+ theorem submatrix_eq [Fintype m] [Fintype n] (A : Matrix m n K) (f : p → m) (g : q → n) :
+     A.submatrix f g = (basisMap K f)ᵀ * A * basisMap K g := by
+@@ -99,33 +99,33 @@
+   classical
+   rw [basisMap_transpose_mul]
+   ext i j
+-  simp only [submatrix_apply, id_eq, basisMap_apply, one_apply, hf.eq_iff]
++  simp only [submatrix_apply, id_eq, basisMap_apply, Matrix.one_apply, hf.eq_iff]
+ 
+ variable [Fintype m]
+ 
+ theorem basisMap_mul_apply (hf : Function.Injective f) (A : Matrix m n K) (i j) :
+     (basisMap K f * A) (f i) j = A i j := by
+   classical
+-  simp [mul_apply, basisMap_apply, hf.eq_iff]
++  simp [Matrix.mul_apply, basisMap_apply, hf.eq_iff]
+ 
+ theorem basisMap_mul_apply_of_notMem {i} (hi : i ∉ Set.range f)
+     (A : Matrix m n K) (j) :
+     (basisMap K f * A) i j = 0 := by
+   classical
+-  rw [mul_apply]
++  rw [Matrix.mul_apply]
+   refine Finset.sum_eq_zero (fun k _ => ?_)
+   rw [basisMap_apply, ite_eq_right (fun e => hi ⟨k, e.symm⟩), zero_mul]
+ 
+ theorem mul_basisMap_transpose_apply (hf : Function.Injective f) (A : Matrix n m K) (i j) :
+     (A * (basisMap K f)ᵀ) i (f j) = A i j := by
+   classical
+-  simp [mul_apply, basisMap_apply, hf.eq_iff]
++  simp [Matrix.mul_apply, basisMap_apply, hf.eq_iff]
+ 
+ theorem mul_basisMap_transpose_apply_of_notMem {j} (hj : j ∉ Set.range f)
+     (A : Matrix n m K) (i) :
+     (A * (basisMap K f)ᵀ) i j = 0 := by
+   classical
+-  rw [mul_apply]
++  rw [Matrix.mul_apply]
+   refine Finset.sum_eq_zero (fun k _ => ?_)
+   rw [transpose_apply, basisMap_apply, ite_eq_right (fun e => hj ⟨k, e.symm⟩), mul_zero]
+ 
+@@ -297,7 +297,7 @@
+   next hy =>
+     subst y
+     rw [submatrix_apply, Function.update_self]
+-    simpa only [mul_apply, mul_comm, smul_eq_mul, submatrix_apply, id_eq] using
++    simpa only [Matrix.mul_apply, mul_comm, smul_eq_mul, submatrix_apply, id_eq] using
+       (Matrix.ext_iff.mpr e x k).symm
+   next hy =>
+     rw [submatrix_apply, Function.update_of_ne hy]; rfl
+--- a/lean/OAI/NumberTheory/Transcendence/MatrixApprox/PiKronecker.lean
++++ b/OAI/NumberTheory/Transcendence/MatrixApprox/PiKronecker.lean
+@@ -226,19 +226,19 @@
+ variable [CommSemiring R]
+ 
+ /-- Multilinear tensoring. -/
+-def piKVecMulti : MultilinearMap R (fun i => μ i → R) ((∀ i, μ i) → R) where
++def piKVecMulti : MultilinearMap (RingHom.id R) (fun i => μ i → R) ((∀ i, μ i) → R) where
+   toFun := piKVec
+   map_update_add' _ _ _ _ := by
+     funext
+     simp only [Pi.add_apply, piKVec_update, add_mul]
+   map_update_smul' _ _ _ _ := by
+     funext
+-    simp only [Pi.smul_apply, piKVec_update, smul_mul_assoc]
++    simp only [Pi.smul_apply, piKVec_update, smul_mul_assoc, RingHom.id_apply]
+ 
+ theorem piKVecMulti_apply (v : ∀ i, μ i → R) : piKVecMulti v = piKVec v := rfl
+ 
+ /-- Kronecker product as a multilinear map of its factors. -/
+-def piKroneckerMulti : MultilinearMap R (fun i => Matrix (μ i) (ν i) R)
++def piKroneckerMulti : MultilinearMap (RingHom.id R) (fun i => Matrix (μ i) (ν i) R)
+     (Matrix (∀ i, μ i) (∀ i, ν i) R) where
+   toFun := piKronecker
+   map_update_add' _ _ _ _ := by
+@@ -246,7 +246,7 @@
+     ext
+     exact add_mul _ _ _
+   map_update_smul' _ _ _ _ := by
+-    simp only [piKronecker_update]
++    simp only [piKronecker_update, RingHom.id_apply]
+     ext
+     exact mul_assoc _ _ _
+ 
+@@ -356,10 +356,10 @@
+ variable {E : Type*} [AddCommMonoid E] [Module R E]
+ 
+ /-- Linearization. -/
+-def piKVecLift : MultilinearMap R (fun i => μ i → R) E ≃ₗ[R] (((∀ i, μ i) → R) →ₗ[R] E) :=
++def piKVecLift : MultilinearMap (RingHom.id R) (fun i => μ i → R) E ≃ₗ[R] (((∀ i, μ i) → R) →ₗ[R] E) :=
+   PiTensorProduct.lift.trans (piKVecEquiv.arrowCongr (LinearEquiv.refl _ _))
+ 
+-theorem piKVecLift_piKVec (f : MultilinearMap R (fun i => μ i → R) E) (v : ∀ i, μ i → R) :
++theorem piKVecLift_piKVec (f : MultilinearMap (RingHom.id R) (fun i => μ i → R) E) (v : ∀ i, μ i → R) :
+     piKVecLift f (piKVec v) = f v := by
+   change PiTensorProduct.lift f (piKVecEquiv.symm _) = _
+   rw [piKVecEquiv_symm_piKVec, PiTensorProduct.lift.tprod]
+--- a/lean/OAI/NumberTheory/Transcendence/MatrixApprox/Route.lean
++++ b/OAI/NumberTheory/Transcendence/MatrixApprox/Route.lean
+@@ -33,7 +33,7 @@
+     (A : Matrix (m × κ) (n × ι) R) (B : Matrix (n × ι) (p × τ) R) (j l) :
+     blockAt (A * B) j l = ∑ i, blockAt A j i * blockAt B i l := by
+   ext x y
+-  simp [mul_apply, Matrix.sum_apply, Fintype.sum_prod_type_right]
++  simp [Matrix.mul_apply, Matrix.sum_apply, Fintype.sum_prod_type_right]
+ 
+ section Def
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/MatrixApprox/Tensor.lean
++++ b/OAI/NumberTheory/Transcendence/MatrixApprox/Tensor.lean
+@@ -128,7 +128,7 @@
+ theorem telescoping {M : ι → Type*} {N : Type*}
+     [Semiring K] [∀ i, AddCommGroup (M i)] [AddCommGroup N]
+     [∀ i, Module K (M i)] [Module K N]
+-    (f : MultilinearMap K M N) (A B : ∀ i, M i) :
++    (f : MultilinearMap (RingHom.id K) M N) (A B : ∀ i, M i) :
+     ∃ D : ι → ∀ i, M i,
+       (∀ i, D i i = A i - B i) ∧
+       (∀ i j, j ≠ i → D i j = A j ∨ D i j = B j) ∧
+--- a/lean/OAI/NumberTheory/Transcendence/MixedTate/LoopD/Engine.lean
++++ b/OAI/NumberTheory/Transcendence/MixedTate/LoopD/Engine.lean
+@@ -133,8 +133,8 @@
+       (le_trans (le_add_of_nonneg_right zero_le_one) (Real.add_one_le_exp _))
+   apply rep_bound (by positivity)
+   rintro (⟨i, j⟩ | ⟨i, j⟩ | ⟨i⟩ | ⟨i⟩)
+-  · by_cases hij : i = j <;> simp [AGL.coord, one_apply, hij, Real.exp_nonneg]
+-  · by_cases hij : i = j <;> simp [AGL.coord, one_apply, hij, Real.exp_nonneg]
++  · by_cases hij : i = j <;> simp [AGL.coord, Matrix.one_apply, hij, Real.exp_nonneg]
++  · by_cases hij : i = j <;> simp [AGL.coord, Matrix.one_apply, hij, Real.exp_nonneg]
+   · exact h _
+   · simpa [AGL.coord, ← AGL.shift_neg] using h i
+ 
+@@ -151,7 +151,7 @@
+   | .inr i, .inr j => by
+     by_cases h : i = j
+     · simpa [h] using p1
+-    · simpa [one_apply, h] using p0
++    · simpa [Matrix.one_apply, h] using p0
+ 
+ lemma reg_bound {R : Type} [SeminormedCommRing R] [NormOneClass R]
+     {M : Matrix ι ι R} (h : 0 ≤ H) (hM : MatSmall H M) :
+--- a/lean/OAI/NumberTheory/Transcendence/Mobile/Algebra.lean
++++ b/OAI/NumberTheory/Transcendence/Mobile/Algebra.lean
+@@ -53,7 +53,7 @@
+     (A : Matrix (I × W) (J × V) R) (B : Matrix (J × V) (L × U) R) (i k) :
+     blk (A * B) i k = ∑ j, blk A i j * blk B j k := by
+   ext w u
+-  rw [blk_apply, mul_apply, Fintype.sum_prod_type, Matrix.sum_apply]
++  rw [blk_apply, Matrix.mul_apply, Fintype.sum_prod_type, Matrix.sum_apply]
+   rfl
+ 
+ lemma blk_one [DecidableEq I] [DecidableEq U] (i j : I) :
+--- a/lean/OAI/NumberTheory/Transcendence/Mobile/Polynomial.lean
++++ b/OAI/NumberTheory/Transcendence/Mobile/Polynomial.lean
+@@ -58,12 +58,12 @@
+ 
+ lemma mul (ha : BlockDeg k A) (hb : BlockDeg l B) : BlockDeg (k+l) (A*B) where
+   triangular m n h := by
+-    rw [mul_apply] at h
++    rw [Matrix.mul_apply] at h
+     obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
+     exact (hb.triangular _ _ (right_ne_zero_of_mul hi)).trans
+       (ha.triangular _ _ (left_ne_zero_of_mul hi))
+   row m n := by
+-    rw [mul_apply, Nat.mul_add]
++    rw [Matrix.mul_apply, Nat.mul_add]
+     apply (MvPolynomial.totalDegree_finsetSum ..).trans
+     apply Finset.sup_le; intro i _
+     by_cases h : A m i = 0
+--- a/lean/OAI/NumberTheory/Transcendence/MumfordTate/L/TapeAlgebra.lean
++++ b/OAI/NumberTheory/Transcendence/MumfordTate/L/TapeAlgebra.lean
+@@ -57,7 +57,8 @@
+ 
+ theorem coeff_unpack (M : Matrix (Fin n × I) J K) (i j) (k : ℕ) :
+     (unpack M i j).coeff k = if h : k < n then M (⟨k,h⟩, i) j else 0 := by
+-  simp only [unpack, Matrix.of_apply, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
++  simp only [unpack, Matrix.of_apply, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial,
++    Finsupp.single_apply]
+   split
+   · next h =>
+       have (x : Fin n) : x.val = k ↔ x = ⟨k,h⟩ := by rw [Fin.ext_iff]
+--- a/lean/OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Exp.lean
++++ b/OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Exp.lean
+@@ -1,4 +1,5 @@
+ module
++public import Mathlib.Data.Nat.PadicValNat
+ public import OAI.NumberTheory.Transcendence.PadicLogarithms.Log.Basic
+ public import OAI.NumberTheory.Transcendence.PadicLogarithms.Log.Disc
+ 
+@@ -50,14 +51,16 @@
+   · simp
+   rw [norm_factorial p]
+   exact pow_le_pow_of_le_one (expRadius_pos p).le (expRadius_lt_one p).le
+-    (Nat.le_sub_one_of_lt (sub_one_mul_padicValNat_factorial_lt_of_ne_zero p hn))
++    (Nat.le_sub_one_of_lt (Nat.padicValNat_def (p := p) (n := n.factorial) ▸
++      sub_one_mul_padicValNat_factorial_lt_of_ne_zero p hn))
+ 
+ private lemma norm_factorial_pow (k : ℕ) :
+     ‖((p^k).factorial : K)‖ = expRadius p ^ (p^k-1) := by
+   have h : (p.digits (p ^ k)).sum = 1 := by
+     rw [← mul_one (p^k), Nat.digits_base_pow_mul hp.out.one_lt zero_lt_one]
+     simp [Nat.digits_of_lt p 1 one_ne_zero hp.out.one_lt]
+-  rw [norm_factorial p, sub_one_mul_padicValNat_factorial, h]
++  rw [norm_factorial p, Nat.padicValNat_def, sub_one_mul_padicValNat_factorial, h]
++  exact hp.out
+ 
+ public lemma le_radius :
+     ENNReal.ofReal (expRadius p) ≤ (expSeries ℚ_[p] K).radius := by
+--- a/lean/OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Series.lean
++++ b/OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Series.lean
+@@ -1,4 +1,5 @@
+ module
++public import Mathlib.Data.Nat.PadicValNat
+ public import OAI.NumberTheory.Transcendence.PadicLogarithms.Log.Def
+ import Mathlib.Analysis.Normed.Group.Tannery
+ import Mathlib.Analysis.SpecificLimits.Normed
+@@ -33,14 +34,14 @@
+     ‖(n : K)‖ = ((p : ℝ) ^ padicValNat p n)⁻¹ := by
+   rw [← map_natCast (algebraMap ℚ_[p] K), norm_algebraMap',
+     Padic.norm_eq_zpow_neg_valuation (Nat.cast_ne_zero.mpr hn.ne'),
+-    Padic.valuation_natCast, zpow_neg, zpow_natCast]
++    Padic.valuation_natCast, zpow_neg, zpow_natCast, Nat.padicValNat_def]
+ 
+ public lemma inv_norm_natCast_le (n : ℕ) :
+     ‖(n : K)‖⁻¹ ≤ (n : ℝ) := by
+   obtain rfl | hn := Nat.eq_zero_or_pos n
+   · simp
+   rw [norm_natCast p K hn, inv_inv]
+-  exact_mod_cast Nat.le_of_dvd hn (pow_padicValNat_dvd (p := p))
++  exact_mod_cast Nat.le_of_dvd hn (Nat.padicValNat_def (p := p) (n := n) ▸ pow_multiplicity_dvd p n)
+ 
+ public lemma tendsto_pow_p : Tendsto (fun n : ℕ => (p : K)^n) atTop (𝓝 0) :=
+   tendsto_pow_atTop_nhds_zero_of_norm_lt_one (norm_p_lt_one p K)
+--- a/lean/OAI/NumberTheory/Transcendence/PadicLogarithms/PolyRep.lean
++++ b/OAI/NumberTheory/Transcendence/PadicLogarithms/PolyRep.lean
+@@ -87,7 +87,7 @@
+ 
+ lemma coeff_poly (v : Box d → R) (u : Box d) : coeff u.val (poly v) = v u := by
+   classical
+-  simp [poly, coeff_sum, coeff_monomial, val_injective.eq_iff]
++  simp [poly, coeff_sum, coeff_monomial, val_injective.eq_iff, Finsupp.single_apply]
+ 
+ lemma coeff_poly_eq_zero (v : Box d → R) {m : I →₀ ℕ} (hm : ¬ m ≤ d) : coeff m (poly v) = 0 := by
+   classical
+@@ -171,7 +171,7 @@
+   classical
+   ext u v
+   by_cases h : u = v <;>
+-    simp [raw, coeff_monomial, val_injective.eq_iff, h]
++    simp [raw, coeff_monomial, val_injective.eq_iff, h, Finsupp.single_apply]
+ 
+ @[simp] lemma raw_one : raw d (1 : R) 0 = 1 := by
+   ext
+--- a/lean/OAI/NumberTheory/Transcendence/PadicLogarithms/Torus/Binom.lean
++++ b/OAI/NumberTheory/Transcendence/PadicLogarithms/Torus/Binom.lean
+@@ -78,7 +78,7 @@
+ theorem choose_cleared' [BinomialRing R] (S : Subring R) {a : R} {n : ℕ}
+     (ha : Cleared ⊥ n a) (j : ℕ) : Cleared S (n ^ (2*j-1)) (Ring.choose a j) := by
+   induction j using Nat.strong_induction_on generalizing a with
+-  | h j ih =>
++  | ind j ih =>
+   cases j with
+   | zero =>
+     rw [Ring.choose_zero_right]
+@@ -153,7 +153,7 @@
+       unfold p
+       ring
+     rw [← map_natCast (C (R := R))] at heq
+-    replace heq := congrArg (fun q => Polynomial.coeff q h) heq
++    replace heq := congrArg (fun q => AddMonoidAlgebra.coeff q h) heq
+     rw [coeff_C_mul, coeff_add, coeff_mul_C] at heq
+     suffices cur : Cleared S (denom (j+1) h)
+         ((Ring.choose p (j+1)).coeff h + (Ring.choose p j).coeff h) by
+--- a/lean/OAI/NumberTheory/Transcendence/PadicLogarithms/Torus/Flow.lean
++++ b/OAI/NumberTheory/Transcendence/PadicLogarithms/Torus/Flow.lean
+@@ -1,5 +1,6 @@
+ module
+ 
++public import Mathlib.Algebra.CharZero.Infinite
+ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+ public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+ public import Mathlib.Algebra.Polynomial.Taylor
+@@ -154,7 +155,7 @@
+     refine Polynomial.funext fun x => ?_
+     simp only [eval_finsetSum, eval_mul, eval_C, eval_step]
+     exact congrArg (fun A => A i j) (h x)
+-  replace eq := congrArg (fun p => Polynomial.coeff p 1) eq
++  replace eq := congrArg (fun p => AddMonoidAlgebra.coeff p 1) eq
+   simp only [finsetSum_coeff, coeff_C_mul, coeff_mul_C] at eq
+   exact eq
+ 
+@@ -191,7 +192,7 @@
+ 
+ theorem coeff_pref {R : Type*} [Semiring R] {t h : ℕ} (a : ℕ → R) (hh : h < t) :
+     (pref t a).coeff h = a h := by
+-  simp [pref, finsetSum_coeff, coeff_monomial, hh]
++  simp [pref, finsetSum_coeff, coeff_monomial, hh, Finsupp.single_apply]
+ 
+ theorem natDegree_pref {R : Type*} [Semiring R] {t : ℕ} (a : ℕ → R) (ht : 0 < t) :
+     (pref t a).natDegree < t := by
+--- a/lean/OAI/NumberTheory/Transcendence/PadicLogarithms/Torus/Moves.lean
++++ b/OAI/NumberTheory/Transcendence/PadicLogarithms/Torus/Moves.lean
+@@ -621,7 +621,7 @@
+ theorem exp_periodShift (l : ℂ) (b : ℤ) :
+     Complex.exp (periodShift l b) = Complex.exp l := by
+   rw [periodShift, Complex.exp_add, mul_comm tatePeriod, Complex.exp_int_mul, exp_tatePeriod,
+-      one_zpow, mul_one]
++      _root_.one_zpow, mul_one]
+ 
+ def path (A : AffRep I B) (b : I → ℤ) : GL B ℤ := A.gl 1 b
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Schanuel/Cube/Geodesic.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/Cube/Geodesic.lean
+@@ -71,7 +71,7 @@
+     exact ⟨_, ((Price.continuous_eval y).tendsto q).comp (show Tendsto P F (𝓝 q) from h)⟩
+   choose p hp using lim
+   exact ⟨⟨p, Price.closed.mem_of_tendsto (tendsto_pi_nhds.mpr hp) (Eventually.of_forall Price.spec)⟩,
+-    tendsto_id'.mp (IsInducing.subtypeVal.tendsto_nhds_iff.mpr (tendsto_pi_nhds.mpr hp))⟩
++    tendsto_id'.mp (tendsto_subtype_rng.mpr (tendsto_pi_nhds.mpr hp))⟩
+ 
+ /-- Stretch, with incidence conclusion. -/
+ theorem stretch [Finite S] [Nonempty S] [Finite T] [Nonempty T]
+--- a/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Boundary.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Boundary.lean
+@@ -170,7 +170,9 @@
+   obtain ⟨d,c,y, gap, hd, hy⟩ := seed_coupon p hg one
+   let near := U ∩ {q | q.pay d < q.pay c + (γ - 1) ∧ q.pay c + (γ - 10) < q.pay y}
+   have near_mem : near ∈ 𝓝 p := by
+-    refine inter_mem mem (inter_mem ?_ ?_)
++    refine inter_mem mem ?_
++    rw [Set.setOf_and]
++    refine inter_mem ?_ ?_
+     · exact (isOpen_lt (Price.pay_continuous d)
+         ((Price.pay_continuous c).add continuous_const)).mem_nhds hd
+     · exact (isOpen_lt ((Price.pay_continuous c).add continuous_const)
+--- a/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/FiniteGeneration.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/FiniteGeneration.lean
+@@ -28,7 +28,7 @@
+ /-- Gordan's lemma, here with a single inequality. -/
+ theorem fg_cut (w : M →* Multiplicative ℤ) {P : Submonoid M} (hP : P.FG) :
+     (cut w P).FG := by
+-  obtain ⟨s, rfl⟩ := hP
++  obtain ⟨s, rfl⟩ := Submonoid.isMulFG_iff.mp hP
+   -- Use multiplicity vectors on s plus a slot for leftover weight.
+   let G := Multiplicative (Option s → ℕ)
+   have : WellQuasiOrderedLE G := inferInstanceAs (WellQuasiOrderedLE (Option s → ℕ))
+--- a/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Weights.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Weights.lean
+@@ -107,7 +107,7 @@
+       Submonoid.closure_le.mpr Set.inter_subset_right,
+       c, fun n x hx => g (ofAdd n, x) (words_iff.mp hx)⟩
+     have f := fs.inter_of_left (P.bank b)
+-    exact ⟨f.toFinset, by rw [f.coe_toFinset]; rfl⟩
++    exact Submonoid.isMulFG_iff.mpr ⟨f.toFinset, by rw [f.coe_toFinset]; rfl⟩
+   · rintro _ ⟨⟨n,x⟩, ⟨hx, hn⟩, rfl⟩
+     obtain ⟨c, h⟩ := (hb n x hx).liquid
+     obtain ⟨s, fs, g⟩ := cash (δ:=δ) (c:=c) hn h
+@@ -135,7 +135,7 @@
+       (∀ n x, (n,x) ∈ B → ∀ i, P.price i x ≤ n * b i) ∧
+       ∀ n x j, issues M n x j → 0 ≤ j → x ∈ Words B n := by
+   let w : GradedTensor K S →* _ := MonoidHom.snd _ _
+-  obtain ⟨s, hs⟩ := fg_cut w fg
++  obtain ⟨s, hs⟩ := Submonoid.isMulFG_iff.mp (fg_cut w fg)
+   let B : Alpha K S := (fun t => (toAdd t.1.1, t.1.2)) '' (s : Set (GradedTensor K S))
+   have good (t) (ht : t ∈ (s : Set (GradedTensor K S))) :
+       t ∈ P.bank b ∧ 0 ≤ toAdd t.2 := by
+--- a/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean
+@@ -270,7 +270,7 @@
+ 
+ lemma continuous_of {A : Type*} [TopologicalSpace A] {f : A → Price K S}
+     (h : ∀ x, Continuous (fun a => f a x)) : Continuous f :=
+-  IsInducing.subtypeVal.continuous_iff.mpr (continuous_pi h)
++  continuous_induced_rng.2 (continuous_pi h)
+ 
+ lemma continuous_pull (f : S → S') : Continuous (fun p : Price K S' => p.pull f) :=
+   continuous_of (fun _ => continuous_eval _)
+--- a/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Tensor.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Tensor.lean
+@@ -149,7 +149,7 @@
+     (pi R).obj = ∏ i, (R i).obj := by
+   classical
+   induction hn : Fintype.card I using Nat.strong_induction_on generalizing I with
+-  | h n ih =>
++  | ind n ih =>
+     rcases isEmpty_or_nonempty I with he | ⟨⟨i⟩⟩
+     · rw [Fintype.prod_empty, ← one_obj, obj_eq]
+       exact .inl ⟨Equiv.ofUnique _ _, fun _ _ _ _ => trivial,
+--- a/lean/OAI/NumberTheory/Transcendence/Schanuel/ThermalPrice/Operator.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/ThermalPrice/Operator.lean
+@@ -175,7 +175,7 @@
+     {M : ∀ i, Matrix (A i) (B i) ℂ} {a : I → ℝ} (h : ∀ i, Op (M i) (a i)) :
+     Op (Matrix.of (fun (x : ∀ i, A i) (y : ∀ i, B i) => ∏ i, M i (x i) (y i))) (∏ i, a i) := by
+   induction hn : Fintype.card I using Nat.strong_induction_on generalizing I with
+-  | h n IH =>
++  | ind n IH =>
+     rcases isEmpty_or_nonempty I with e|hne
+     · simp only [Finset.univ_eq_empty, Finset.prod_empty]
+       refine Op.of_sq zero_le_one fun v => ?_
+--- a/lean/OAI/NumberTheory/Transcendence/Shared/AGL/Tile.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/AGL/Tile.lean
+@@ -120,7 +120,7 @@
+       (if j = none then f.offset i else 0) := by
+   cases j with
+   | none => rw [ite_eq_left rfl]; rfl
+-  | some _ => rw [ite_eq_right (by simp), add_zero]; exact mul_apply ..
++  | some _ => rw [ite_eq_right (by simp), add_zero]; exact Matrix.mul_apply ..
+ 
+ theorem entry_mul_sub (f g : AGL ι R) (i : ι) (j : Option ι) :
+     (f * g).entry i j - g.entry i j = (∑ k, (f.lin.val - 1) i k * g.entry k j) +
+@@ -433,7 +433,7 @@
+ variable {X Y : Type*} {A B : ℕ} {p q : X → Prop}
+ 
+ theorem mono [Finite X] (h : Rare A p) (hq : ∀ x, q x → p x) : Rare A q :=
+-  (Nat.mul_le_mul_left _ (Nat.card_mono (s := q) (t := p) (Set.toFinite _) (fun _ => hq _))).trans h
++  (Nat.mul_le_mul_left _ (Nat.card_mono (s := {x | q x}) (t := {x | p x}) (Set.toFinite _) (fun _ => hq _))).trans h
+ 
+ theorem weaken (h : Rare A p) (hB : B ≤ A) : Rare B p :=
+   (Nat.mul_le_mul_right _ hB).trans h
+--- a/lean/OAI/NumberTheory/Transcendence/Shared/Batcher.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/Batcher.lean
+@@ -409,13 +409,14 @@
+ /-- The comparator partner of an array index in a layer with stride `2^j`. -/
+ def partner (j x : ℕ) : ℕ := x ^^^ 2 ^ j
+ 
+-@[simp] theorem partner_partner (j x : ℕ) : partner j (partner j x) = x :=
+-  Nat.xor_xor_cancel_right x (2 ^ j)
++@[simp] theorem partner_partner (j x : ℕ) : partner j (partner j x) = x := by
++  simp only [partner, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
+ 
+ theorem partner_ne (j x : ℕ) : partner j x ≠ x := by
+   intro heq
+   have h := congrArg (fun y ↦ x ^^^ y) heq
+-  simp [partner] at h
++  simp only [partner, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor] at h
++  exact absurd h (Nat.pow_pos (n := j) (by decide : 0 < 2)).ne'
+ 
+ /-- A comparator partner is a valid position in the same power-of-two array. -/
+ theorem partner_lt {b j x : ℕ} (hx : x < 2 ^ b) (hj : j < b) : partner j x < 2 ^ b :=
+--- a/lean/OAI/NumberTheory/Transcendence/Shared/Compound.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/Compound.lean
+@@ -233,7 +233,7 @@
+ theorem det_mul_expand_cols [Fintype n] [DecidableEq m] [Fintype m]
+     (A : Matrix m n R) (B : Matrix n m R) :
+     (A * B).det = ∑ x : m → n, (A.submatrix id x).det * ∏ i, B (x i) i := by
+-  simp only [det_apply', mul_apply, Fintype.prod_sum, Finset.prod_mul_distrib, Finset.mul_sum,
++  simp only [det_apply', Matrix.mul_apply, Fintype.prod_sum, Finset.prod_mul_distrib, Finset.mul_sum,
+     Finset.sum_mul, submatrix_apply, id_eq, mul_assoc]
+   rw [Finset.sum_comm]
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Shared/Grid/Disk.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/Grid/Disk.lean
+@@ -37,7 +37,7 @@
+   -- single coefficient via translateMat chain
+   have h := congrFun (congrFun (translateMat_mul (ℓ := m) (show m ≤ m from le_rfl) x z)
+     (⟨0, Nat.zero_lt_of_lt i.isLt⟩ : Fin m)) i
+-  simp only [mul_apply, translateMat_apply, Nat.choose_zero_right, Nat.cast_one, one_mul,
++  simp only [Matrix.mul_apply, translateMat_apply, Nat.choose_zero_right, Nat.cast_one, one_mul,
+     Nat.sub_zero] at h
+   simpa [shift_apply, mul_comm] using h
+ 
+@@ -85,7 +85,7 @@
+ theorem action_col (z : ℂ) (A : Matrix Pad Pad ℂ) (x : Label) (u : Fin m × Pad) :
+     ((shift m z ⊗ₖ A) * D.coord.mat) u x =
+       (D.val x + z) ^ u.1.val * A u.2 (D.tag x) := by
+-  rw [mul_apply, Fintype.sum_prod_type, ← shift_pow, Finset.sum_mul]
++  rw [Matrix.mul_apply, Fintype.sum_prod_type, ← shift_pow, Finset.sum_mul]
+   refine Finset.sum_congr rfl fun j _ => ?_
+   simp [coord_apply]
+   ring
+--- a/lean/OAI/NumberTheory/Transcendence/Shared/Grid/Mv.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/Grid/Mv.lean
+@@ -49,14 +49,14 @@
+ theorem coeff_toExp_mvL (e : B → Fin n) :
+     coeff (toExp e) (mvL z i) = ∏ b : B, lagrange n (z b) (e b) (i b) := by
+   classical
+-  simp [mvL, coeff_sum, coeff_monomial, toExp_injective.eq_iff]
++  simp [mvL, coeff_sum, coeff_monomial, toExp_injective.eq_iff, Finsupp.single_apply]
+ 
+ theorem support_mvL {m : B →₀ ℕ} (hm : m ∈ (mvL z i).support) :
+     ∃ e : B → Fin n, toExp e = m := by
+   classical
+   by_contra! h
+   rw [mem_support_iff] at hm
+-  exact hm (by simp [mvL, coeff_monomial, h])
++  exact hm (by simp [mvL, coeff_monomial, h, Finsupp.single_apply])
+ 
+ theorem degreeOf_mvL (b : B) : degreeOf b (mvL z i) < n := by
+   have hn : 0 < n := Fintype.card_pos_iff.mpr ⟨i b⟩
+--- a/lean/OAI/NumberTheory/Transcendence/Shared/Matrix/BlockUnitriangular.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/Matrix/BlockUnitriangular.lean
+@@ -87,21 +87,21 @@
+ 
+ protected theorem smul [SMulZeroClass S R] (h : M.BlockStrictTriangular b) (a : S) :
+     (a • M).BlockStrictTriangular b :=
+-  fun _ _ hij => by rw [smul_apply, h hij, smul_zero]
++  fun _ _ hij => by rw [Matrix.smul_apply, h hij, smul_zero]
+ 
+ end
+ 
+ protected theorem add [Preorder α] [AddZeroClass R] (h : M.BlockStrictTriangular b)
+     (k : N.BlockStrictTriangular b) : (M + N).BlockStrictTriangular b :=
+-  fun _ _ hij => by rw [add_apply, h hij, k hij, add_zero]
++  fun _ _ hij => by rw [Matrix.add_apply, h hij, k hij, add_zero]
+ 
+ protected theorem neg [Preorder α] [NegZeroClass R] (h : M.BlockStrictTriangular b) :
+     (-M).BlockStrictTriangular b :=
+-  fun _ _ hij => by rw [neg_apply, h hij, neg_zero]
++  fun _ _ hij => by rw [Matrix.neg_apply, h hij, neg_zero]
+ 
+ protected theorem sub [Preorder α] [SubNegZeroMonoid R] (h : M.BlockStrictTriangular b)
+     (k : N.BlockStrictTriangular b) : (M - N).BlockStrictTriangular b :=
+-  fun _ _ hij => by rw [sub_apply, h hij, k hij, sub_eq_add_neg, neg_zero, add_zero]
++  fun _ _ hij => by rw [Matrix.sub_apply, h hij, k hij, sub_eq_add_neg, neg_zero, add_zero]
+ 
+ protected theorem sum {ι : Type*} [Preorder α] [AddCommMonoid R] {s : Finset ι}
+     {f : ι → Matrix m m R} (h : ∀ i ∈ s, (f i).BlockStrictTriangular b) :
+@@ -117,7 +117,7 @@
+     (k : ∀ ⦃i j⦄, N i j ≠ 0 → b i ≤ b j) :
+     (M * N).BlockStrictTriangular b := by
+   intro i j hij
+-  rw [mul_apply]
++  rw [Matrix.mul_apply]
+   refine Finset.sum_eq_zero fun l _ => ?_
+   by_contra hne
+   exact hij ((h.lt (left_ne_zero_of_mul hne)).trans_le (k (right_ne_zero_of_mul hne)))
+@@ -133,7 +133,7 @@
+ theorem blockTriangular_mul [LinearOrder α] (h : N.BlockStrictTriangular b)
+     (k : M.BlockTriangular b) : (M * N).BlockStrictTriangular b := by
+   intro i j hij
+-  rw [mul_apply]
++  rw [Matrix.mul_apply]
+   refine Finset.sum_eq_zero fun l _ => ?_
+   by_contra hne
+   have hm : b i ≤ b l := le_of_not_gt fun hi => left_ne_zero_of_mul hne (k hi)
+@@ -155,11 +155,11 @@
+     blockDepth b i + l.length ≤ blockDepth b j := by
+   induction l generalizing i with
+   | nil =>
+-    simp [one_apply] at hne
++    simp [Matrix.one_apply] at hne
+     obtain ⟨rfl, _⟩ := hne
+     simp
+   | cons M l ih =>
+-    rw [List.prod_cons, mul_apply] at hne
++    rw [List.prod_cons, Matrix.mul_apply] at hne
+     obtain ⟨k, _, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
+     have hi := blockDepth_lt ((h M List.mem_cons_self).lt (left_ne_zero_of_mul hk))
+     have hj := ih (fun N hn => h _ (List.mem_cons_of_mem _ hn)) (right_ne_zero_of_mul hk)
+@@ -169,7 +169,7 @@
+ theorem prod_eq_zero {l : List (Matrix m m R)}
+     (h : ∀ M ∈ l, M.BlockStrictTriangular b) (hlen : Fintype.card m ≤ l.length) : l.prod = 0 := by
+   ext i j
+-  rw [zero_apply]
++  rw [Matrix.zero_apply]
+   by_contra hne
+   exact (blockDepth_lt_card b j).not_ge
+     (hlen.trans (le_add_self.trans (depth_add_length_le h hne)))
+@@ -193,7 +193,7 @@
+ 
+ theorem blockUnitriangular_iff [AddGroup R] [One R] :
+     M.BlockUnitriangular b ↔ (M - 1).BlockStrictTriangular b := by
+-  simp only [BlockUnitriangular, BlockStrictTriangular, sub_apply, sub_eq_zero]
++  simp only [BlockUnitriangular, BlockStrictTriangular, Matrix.sub_apply, sub_eq_zero]
+ 
+ namespace BlockUnitriangular
+ 
+@@ -220,7 +220,7 @@
+ theorem mk (hd : ∀ i, M i i = 1) (hlt : ∀ ⦃i j⦄, i ≠ j → M i j ≠ 0 → b i < b j) :
+     M.BlockUnitriangular b := by
+   intro i j hij
+-  rw [one_apply]
++  rw [Matrix.one_apply]
+   split_ifs with hij'
+   · subst j; exact hd _
+   · exact of_not_not fun h => hij (hlt hij' h)
+@@ -245,17 +245,17 @@
+     [ZeroHomClass F R S] [OneHomClass F R S]
+     (h : M.BlockUnitriangular b) (f : F) : (M.map f).BlockUnitriangular b := by
+   intro i j hij
+-  rw [map_apply, h hij, one_apply, one_apply]
++  rw [map_apply, h hij, Matrix.one_apply, Matrix.one_apply]
+   split <;> simp
+ 
+ protected theorem fromBlocks [DecidableEq n] {c : n → α} {P : Matrix n n R}
+     (h : M.BlockUnitriangular b) (k : P.BlockUnitriangular c) :
+     (M.fromBlocks 0 0 P).BlockUnitriangular (Sum.elim b c) := by
+   rintro (i|i) (j|j) hij <;> simp only [Sum.elim_inl, Sum.elim_inr] at hij
+-  · simp [h hij, one_apply]
++  · simp [h hij, Matrix.one_apply]
+   · simp
+   · simp
+-  · simp [k hij, one_apply]
++  · simp [k hij, Matrix.one_apply]
+ 
+ end
+ 
+@@ -274,14 +274,14 @@
+ 
+ theorem add [AddZeroClass R] [One R] (h : M.BlockUnitriangular b)
+     (k : N.BlockStrictTriangular b) : (M + N).BlockUnitriangular b :=
+-  fun _ _ hij => by rw [add_apply, h hij, k hij, add_zero]
++  fun _ _ hij => by rw [Matrix.add_apply, h hij, k hij, add_zero]
+ 
+ variable [Fintype m]
+ 
+ protected theorem mul [NonAssocSemiring R] (h : M.BlockUnitriangular b)
+     (k : N.BlockUnitriangular b) : (M * N).BlockUnitriangular b := by
+   intro i j hij
+-  rw [mul_apply, Finset.sum_eq_single_of_mem i (Finset.mem_univ _)]
++  rw [Matrix.mul_apply, Finset.sum_eq_single_of_mem i (Finset.mem_univ _)]
+   · rw [h.diag, k hij, one_mul]
+   intro l _ hne
+   by_contra hn
+@@ -333,7 +333,7 @@
+     ext i j
+     have hb : blockDepth b i = blockDepth b j := i.prop.trans j.prop.symm
+     change M i j = _
+-    simp only [h' (not_lt_of_ge hb.ge), one_apply, Subtype.val_inj]
++    simp only [h' (not_lt_of_ge hb.ge), Matrix.one_apply, Subtype.val_inj]
+   rw [he, det_one]
+ 
+ theorem inv_mul (h : M.BlockUnitriangular b) : M⁻¹ * M = 1 := nonsing_inv_mul _ (by simp [h.det])
+--- a/lean/OAI/NumberTheory/Transcendence/Shared/Matrix/UnitriangularGrowth.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/Matrix/UnitriangularGrowth.lean
+@@ -28,7 +28,7 @@
+       (blockDepth_lt_card _ i))
+   induction l generalizing i with
+   | nil =>
+-    rw [List.prod_nil, one_apply]
++    rw [List.prod_nil, Matrix.one_apply]
+     split <;> simp
+   | cons A l ih =>
+     specialize ih (fun a ha => ht _ (.tail _ ha)) (fun a ha => h _ (.tail _ ha))
+--- a/lean/OAI/NumberTheory/Transcendence/Shared/PolyAction/Basic.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/PolyAction/Basic.lean
+@@ -96,10 +96,10 @@
+   ext m
+   by_cases hm : m ∈ Set.range idx
+   · obtain ⟨i, rfl⟩ := hm
+-    simp [coeff_monomial, hi.eq_iff]
++    simp [coeff_monomial, hi.eq_iff, Finsupp.single_apply]
+   · have hne (i : I) : idx i ≠ m := fun h => hm ⟨i, h⟩
+     have hz : coeff m p = 0 := notMem_support_iff.mp fun h => hm (hp _ h)
+-    simp [coeff_monomial, hne, hz]
++    simp [coeff_monomial, hne, hz, Finsupp.single_apply]
+ 
+ section subMat
+ 
+@@ -118,7 +118,7 @@
+     subMat inp inp X = (1 : Matrix J J R) := by
+   classical
+   ext i j
+-  simp [subMat_apply, monoEval_X, coeff_monomial, hi.eq_iff, Matrix.one_apply]
++  simp [subMat_apply, monoEval_X, coeff_monomial, hi.eq_iff, Matrix.one_apply, Finsupp.single_apply]
+ 
+ /-- Closure condition: the new monomials are supported on the given list of old ones.
+ For injective indexing, this is enough for the substitution matrix to compose
+@@ -370,7 +370,7 @@
+     affMat d (Matrix.diagonal a) 0 = Matrix.diagonal (evalVec d a) := by
+   ext m n
+   simp [affMat_apply, monoEval_affine_diagonal, coeff_monomial, Matrix.diagonal_apply,
+-    evalVec_eq, Mon.val_injective.eq_iff]
++    evalVec_eq, Mon.val_injective.eq_iff, Finsupp.single_apply]
+ 
+ lemma affMat_mulVec_evalVec (x : σ → R) :
+     affMat d M b *ᵥ evalVec d x = evalVec d (M *ᵥ x + b) := by
+--- a/lean/OAI/NumberTheory/Transcendence/Shared/ProdSwap.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/ProdSwap.lean
+@@ -67,7 +67,7 @@
+ 
+ theorem prodBlock_one_kron [DecidableEq m] (b : Matrix p q R) (i j : m) :
+     ((1 : Matrix m m R) ⊗ₖ b).prodBlock i j = if i = j then b else 0 := by
+-  rw [prodBlock_kronecker, one_apply]
++  rw [prodBlock_kronecker, Matrix.one_apply]
+   split <;> simp
+ 
+ theorem prodBlock_mul_one_kron [Fintype n] [Fintype q] [DecidableEq n]
+--- a/lean/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Kernel.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Kernel.lean
+@@ -173,6 +173,7 @@
+ namespace Fermion
+ open Filter PowerSeries LaurentPolynomial
+ open scoped Polynomial PowerSeries BigOperators
++open AddMonoidAlgebra (coeff)
+ 
+ def poleEmbed (rev : Bool) (k : ℕ) (P : Polynomial ℤ) : LaurentPolynomial ℤ :=
+   if rev then LaurentPolynomial.C ((-1)^k) * (T (-(k:ℤ)) * invert P.toLaurent)
+@@ -246,7 +247,7 @@
+   refine ⟨fun N ↦ approxPoly k c (N-d), fun N ↦ trimPole_eq_embed _ _ _ _, fun n ↦ ?_⟩
+   filter_upwards [eventually_ge_atTop (n+d+1)] with N hN
+   have hn : n < N-d := by omega
+-  simp [approxPoly, Polynomial.coeff_monomial, hn]
++  simp [approxPoly, Polynomial.coeff_monomial, Finsupp.single_apply, hn]
+ 
+ private theorem coeff_toLaurent_nat (P : Polynomial ℤ) (n : ℕ) :
+     P.toLaurent.coeff n = P.coeff n := by
+--- a/lean/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Rigidity.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Rigidity.lean
+@@ -241,7 +241,7 @@
+   have hp : (f, g) ∈ closure (convexHull ℝ (S ×ˢ S)) := by
+     rw [convexHull_prod, closure_prod_eq]
+     exact ⟨hf, hg⟩
+-  exact closure_minimal (convexHull_min (fun p hp ↦ h p.1 hp.1 p.2 hp.2) hc) hclosed hp
++  exact closure_minimal (convexHull_min (fun p (hp : p ∈ S ×ˢ S) ↦ h p.1 hp.1 p.2 hp.2) hc) hclosed hp
+ 
+ variable [FiniteDimensional ℝ E] [Nontrivial E]
+ 
+--- a/lean/OAI/NumberTheory/Transcendence/Shared/TaylorSeries.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/TaylorSeries.lean
+@@ -344,7 +344,7 @@
+   change taylorSeries x (f ∘ g) = (taylorSeries (g x) f).subst b
+   ext n
+   induction n using Nat.strong_induction_on generalizing f with
+-  | h n ih =>
++  | ind n ih =>
+     obtain ⟨h, hh, he⟩ := split_center hf
+     have e1 : taylorSeries (g x) f =
+         C (f (g x)) + X * taylorSeries (g x) h := by
+--- a/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostCargo.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostCargo.lean
+@@ -3,6 +3,7 @@
+ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.HostNetwork
+ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DSLArithmetic
+ public import Mathlib.Data.Prod.Lex
++public import Mathlib.Data.Finset.Max
+ import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Bound
+ 
+ /-!
+--- a/lean/OAI/NumberTheory/Transcendence/Tensor/Dual/Multiplicity.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Dual/Multiplicity.lean
+@@ -202,7 +202,7 @@
+   intro p A hs ht U hu
+   let B := {V | IsSymmetric V ∧ TP (L.pow n) V p}
+   refine hn _ (L.pow n) (hwidth.subset (L.supp_pow _)) LinearMap.id p B
+-    (fun _ h => h.1) (fun _ h => h.2) (E.extract n U) ?_
++    (fun _ h => (And.left h)) (fun _ h => (And.right h)) (E.extract n U) ?_
+   have h : Submodule.span ℂ A ≤ (Submodule.span ℂ B).comap (E.extract n) :=
+     Submodule.span_le.mpr fun T hT => E.extract_mem n (Submodule.span ℂ B) (T := T) fun t hne =>
+       Submodule.subset_span ⟨E.power_symmetric n t (hs T hT), ht T hT t hne⟩
+@@ -271,13 +271,13 @@
+   refine hr ⟨E.extract n Z, E.extract n Dc, ?_, ?_, ?_, ?_, ?_⟩
+   · -- Cheap span prices Z.
+     rw [show (w-g/4)*n = (w-g/2)*n + g/4*n by ring]
+-    exact hp _ _ (fun _ h => h.1) (fun _ h => h.2) Z hZ
++    exact hp _ _ (fun _ h => (And.left h)) (fun _ h => (And.right h)) Z hZ
+   · -- All symmetric are expensive-priceable. Closeness forces D symmetric.
+     rw [show (w+(h+g/4))*n = n*(w+h) + g/4*n by ring]
+     have hs : IsSymmetric (tpow Yc n - Z) := by
+       change (tpow Yc n - Z) ∈ symmetricSpace I ℂ n
+       refine (symmetricSpace I ℂ n).sub_mem (isSymmetric_tpow Yc n) ?_
+-      exact span_le_symmetricSpace (fun _ h => h.1) hZ
++      exact span_le_symmetricSpace (fun _ h => (And.left h)) hZ
+     have hd : IsSymmetric Dc := by
+       refine symmetric_of_close hs fun i => (herr i).trans_lt ?_
+       rw [one_div, ← Real.rpow_neg_one]
+--- a/lean/OAI/NumberTheory/Transcendence/Tensor/Sensor/Game.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Sensor/Game.lean
+@@ -101,8 +101,7 @@
+   have hc : Continuous (Gate.asFn : Gate p K → _) :=
+     continuous_pi fun _ => continuous_id.matrix_elem _ _
+   convert (isClosed_zcl (Gate.asFn '' {M : Gate p K | G.defeated t r M})).preimage hc
+-  ext M
+-  exact ⟨fun h => subset_zcl _ ⟨M,h,rfl⟩, G.of_mem_zcl⟩
++  exact ⟨fun h => subset_zcl _ ⟨_,h,rfl⟩, G.of_mem_zcl⟩
+ 
+ section
+ variable {G}
+--- a/lean/OAI/NumberTheory/Transcendence/Tensor/Tropical/Object.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Tropical/Object.lean
+@@ -129,7 +129,7 @@
+     (pi R).obj = ∏ i, (R i).obj := by
+   classical
+   induction hn : Fintype.card I using Nat.strong_induction_on generalizing I with
+-  | h n ih =>
++  | ind n ih =>
+     rcases isEmpty_or_nonempty I with he | ⟨⟨i⟩⟩
+     · rw [Fintype.prod_empty, ← one_obj, obj_eq]
+       exact ⟨Equiv.ofUnique _ _, fun _ _ _ _ => trivial,
