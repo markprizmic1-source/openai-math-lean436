@@ -22,12 +22,25 @@ All of the following build on Lean/Mathlib v4.36.0. `#print axioms` gives only `
 | `OAI.NumberTheory.Transcendence.MixedTate.ZagierMZV` | `zagier_conjecture` |
 | `OAI.NumberTheory.Transcendence.MixedTate.HoffmanBasis` | `Hoffman.hoffman_basis`, `Hoffman.algebraicIndependent_pi_oddZeta`, … |
 
-That is 2,551 modules, the full import closure of the targets above.
+That is 2,552 modules, the full import closure of the targets above.
 
 Not ported yet:
 
 - `OAI.NumberTheory.Vojta.Main`. `Geo/Log/DR.lean` (`DR_eq`, `DMap.dr_eq`) now runs out of kernel memory on Lean v4.36.
 - Schanuel and the four-exponentials modules.
+
+
+## Consequence built on the port: Erdős Problem 291 (Wu–Yan's hypothesis)
+
+`Erdos291OAI/Basic.lean` proves `Erdos291OAI.linearIndependent_inv_log_primes`:
+
+```lean
+LinearIndependent ℚ (fun p : {p : ℕ // p.Prime} ↦ 1 / Real.log (p : ℝ))
+```
+
+This is word for word the hypothesis `h_indep` of Formal Conjectures' `erdos_291.variants.wu_yan` (Wu–Yan, C. R. Math. 2022). The proof derives it from OpenAI's `algebraicIndependent_pi_primeLogs` in `MixedTate/NumericalPeriods.lean`: a ℚ-linear relation among the reciprocals `1/log p`, multiplied by `∏ log p`, becomes a polynomial relation among the `log p`. Axioms: `propext`, `Classical.choice`, `Quot.sound`.
+
+This is written by Mark Vladimir Prizmic with the assistance of Claude, not by OpenAI.
 
 ## What changed
 
